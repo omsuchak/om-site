@@ -58,31 +58,31 @@ function BuildingWindow({ room, isActive, onSelect }: BuildingWindowProps) {
       }}
     >
       {/* Crisp outer stone frame */}
-      <RoundedBox args={[2.16, 1.78, 0.24]} radius={0.04} smoothness={4} position={[0, 0, -0.02]}>
+      <RoundedBox args={[2.16, 1.78, 0.22]} radius={0.04} smoothness={4} position={[0, 0, -0.02]}>
         <meshStandardMaterial color="#232c3d" roughness={0.78} metalness={0.08} />
       </RoundedBox>
 
       {/* Recessed warm Naked & Famous glowing interior */}
-      <mesh position={[0, 0, 0.04]}>
+      <mesh position={[0, 0, 0.105]}>
         <planeGeometry args={[1.88, 1.48]} />
         <meshStandardMaterial
           ref={glowMatRef}
           color={room.windowColor}
           emissive={room.windowColor}
-          emissiveIntensity={1.35}
-          roughness={0.35}
+          emissiveIntensity={1.55}
+          roughness={0.3}
           toneMapped={false}
         />
       </mesh>
 
       {/* Signature circular ceiling light motif glowing inside the top of the room */}
-      <mesh position={[0, 0.42, 0.055]}>
-        <circleGeometry args={[0.24, 32]} />
-        <meshBasicMaterial color="#fff3d6" toneMapped={false} />
+      <mesh position={[0, 0.42, 0.118]}>
+        <circleGeometry args={[0.25, 32]} />
+        <meshBasicMaterial color="#fff6df" toneMapped={false} />
       </mesh>
 
       {/* Clean minimalist interior silhouette props unique to each room */}
-      <group position={[0, -0.34, 0.06]}>
+      <group position={[0, -0.34, 0.125]}>
         {room.category === "essays" && (
           <>
             {/* Reading Lounge: velvet sofa & warm table lamp silhouette */}
@@ -135,20 +135,20 @@ function BuildingWindow({ room, isActive, onSelect }: BuildingWindowProps) {
       </group>
 
       {/* Crisp dark-bronze mullions */}
-      <mesh position={[0, 0, 0.095]}>
-        <boxGeometry args={[0.045, 1.5, 0.04]} />
-        <meshStandardMaterial color="#181c24" roughness={0.5} metalness={0.4} />
+      <mesh position={[0, 0, 0.145]}>
+        <boxGeometry args={[0.05, 1.52, 0.04]} />
+        <meshStandardMaterial color="#161b24" roughness={0.45} metalness={0.45} />
       </mesh>
-      <mesh position={[0, 0.12, 0.095]}>
-        <boxGeometry args={[1.9, 0.045, 0.04]} />
-        <meshStandardMaterial color="#181c24" roughness={0.5} metalness={0.4} />
+      <mesh position={[0, 0.12, 0.145]}>
+        <boxGeometry args={[1.92, 0.05, 0.04]} />
+        <meshStandardMaterial color="#161b24" roughness={0.45} metalness={0.45} />
       </mesh>
 
       {/* Brushed brass windowsill */}
-      <RoundedBox args={[2.28, 0.11, 0.34]} radius={0.025} smoothness={4} position={[0, -0.88, 0.06]}>
+      <RoundedBox args={[2.28, 0.11, 0.34]} radius={0.025} smoothness={4} position={[0, -0.88, 0.08]}>
         <meshStandardMaterial
-          color={hovered ? "#e5b263" : "#9c7a47"}
-          roughness={0.35}
+          color={hovered ? "#f0be6e" : "#b0884c"}
+          roughness={0.32}
           metalness={0.75}
         />
       </RoundedBox>
@@ -267,24 +267,23 @@ export function WaterfrontBuilding({ activeRoom, onSelectRoom }: WaterfrontBuild
       </group>
 
       {/* Quiet neighboring flank buildings (subtle depth, keeping Perfect Days symmetry) */}
-      <group position={[-7.6, 3.2, -1.2]}>
-        <RoundedBox args={[5.2, 6.4, 2.8]} radius={0.06} smoothness={3}>
-          <meshStandardMaterial color="#111724" roughness={0.9} />
+      <group position={[-8.8, 2.5, -2.2]}>
+        <RoundedBox args={[4.8, 5.0, 2.8]} radius={0.06} smoothness={3}>
+          <meshStandardMaterial color="#101624" roughness={0.9} />
         </RoundedBox>
-        {/* One quiet dim window */}
-        <mesh position={[0.4, 0.8, 1.41]}>
-          <planeGeometry args={[1.1, 1.0]} />
-          <meshBasicMaterial color="#b0703a" transparent opacity={0.35} />
+        <mesh position={[0.5, 0.6, 1.42]}>
+          <planeGeometry args={[1.0, 0.9]} />
+          <meshBasicMaterial color="#c47c3e" transparent opacity={0.32} />
         </mesh>
       </group>
 
-      <group position={[7.8, 3.6, -1.4]}>
-        <RoundedBox args={[5.6, 7.2, 2.8]} radius={0.06} smoothness={3}>
-          <meshStandardMaterial color="#101622" roughness={0.9} />
+      <group position={[9.2, 2.7, -2.4]}>
+        <RoundedBox args={[5.0, 5.4, 2.8]} radius={0.06} smoothness={3}>
+          <meshStandardMaterial color="#0f1522" roughness={0.9} />
         </RoundedBox>
-        <mesh position={[-0.6, 1.1, 1.41]}>
-          <planeGeometry args={[1.1, 1.0]} />
-          <meshBasicMaterial color="#a86d3c" transparent opacity={0.28} />
+        <mesh position={[-0.6, 0.8, 1.42]}>
+          <planeGeometry args={[1.0, 0.9]} />
+          <meshBasicMaterial color="#b8763e" transparent opacity={0.26} />
         </mesh>
       </group>
 

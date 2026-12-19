@@ -92,10 +92,10 @@ export function MoonSky() {
         />
       </points>
 
-      {/* Crisp luminous moon */}
-      <group position={[8.6, 10.8, -18]}>
+      {/* Crisp luminous moon framed cleanly in upper-right sky */}
+      <group position={[9.2, 10.6, -16]}>
         <mesh>
-          <sphereGeometry args={[1.65, 48, 48]} />
+          <sphereGeometry args={[1.75, 48, 48]} />
           <meshBasicMaterial map={moonTex} color="#fff9eb" toneMapped={false} />
         </mesh>
         {/* Soft atmospheric moon halo */}

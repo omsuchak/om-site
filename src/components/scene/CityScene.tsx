@@ -15,8 +15,8 @@ interface CameraRigProps {
   segwayOpen: boolean;
 }
 
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 4.1, 14.8);
-const DEFAULT_LOOK_AT = new THREE.Vector3(0, 3.85, 0);
+const DEFAULT_CAM_POS = new THREE.Vector3(0, 4.9, 22.8);
+const DEFAULT_LOOK_AT = new THREE.Vector3(0, 3.2, 0);
 
 function CameraRig({ activeRoom, segwayOpen }: CameraRigProps) {
   const { camera, pointer } = useThree();
@@ -72,7 +72,7 @@ export function CityScene({
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [0, 4.1, 14.8], fov: 40, near: 0.1, far: 120 }}
+        camera={{ position: [0, 4.9, 22.8], fov: 42, near: 0.1, far: 140 }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
