@@ -5,12 +5,12 @@ import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { SITE_PROFILE } from "@/content/site";
-import { useFittedGLB } from "./RoomModel";
 import {
   createBookSpineTexture,
   createMacScreenTexture,
   createPageBlockTexture,
   createPenBarrelLogoTexture,
+  createStickyNoteTexture,
 } from "./roomTextures";
 
 interface DeskObjectsProps {
@@ -48,7 +48,7 @@ function MacBook({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color="#cfd5dc" roughness={0.38} metalness={0.76} />
+        <meshStandardMaterial color="#cfd5dc" roughness={0.48} metalness={0.56} />
       </RoundedBox>
 
       {/* Subtle rubber feet */}
@@ -634,8 +634,8 @@ function BrandedPenCup() {
             <mesh geometry={clipGeo} castShadow>
               <meshStandardMaterial color="#dce2e7" roughness={0.18} metalness={0.92} />
             </mesh>
-            <mesh position={[0, 0.09, 0]}>
-              <cylinderGeometry args={[0.031, 0.031, 0.16, 32, 1, true, -0.5, 1]} />
+            <mesh position={[0, 0.12, 0]}>
+              <cylinderGeometry args={[0.031, 0.031, 0.2, 32, 1, true, -0.7, 1.4]} />
               <meshBasicMaterial map={pen.logo} transparent depthWrite={false} toneMapped={false} />
             </mesh>
 
@@ -783,7 +783,7 @@ function HardcoverBook({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial map={spineTex} roughness={0.56} color={bgHex} />
+        <meshStandardMaterial map={spineTex} roughness={0.56} />
       </mesh>
       {[0.012, height - 0.012].map((y) => (
         <mesh
@@ -893,13 +893,49 @@ function ProjectBookStack({
  */
 function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
   const [hovered, setHovered] = useState(false);
-  const pad = useFittedGLB(
-    "/models/office_notepads.glb",
-    0.46,
-    "footprint",
-    "office_notepads_yellow_pad"
-  );
   const padRef = useRef<THREE.Group>(null);
+  const noteTexture = useMemo(() => createStickyNoteTexture(), []);
+  const sheetGeometry = useMemo(() => {
+    const segments = 16;
+    const halfSize = 0.228;
+    const positions: number[] = [];
+    const uvs: number[] = [];
+    const indices: number[] = [];
+
+    for (let row = 0; row <= segments; row++) {
+      const v = row / segments;
+      const z = -halfSize + v * halfSize * 2;
+      const curlZ = THREE.MathUtils.clamp((z - 0.115) / 0.113, 0, 1);
+      for (let column = 0; column <= segments; column++) {
+        const u = column / segments;
+        const x = -halfSize + u * halfSize * 2;
+        const curlX = THREE.MathUtils.clamp((x - 0.115) / 0.113, 0, 1);
+        const curl = curlX * curlZ;
+        const softenedCurl = curl * curl * (3 - 2 * curl);
+        positions.push(
+          x - softenedCurl * 0.026,
+          0.049 + softenedCurl * 0.036,
+          z - softenedCurl * 0.026
+        );
+        uvs.push(u, v);
+      }
+    }
+
+    for (let row = 0; row < segments; row++) {
+      for (let column = 0; column < segments; column++) {
+        const a = row * (segments + 1) + column;
+        const b = a + segments + 1;
+        indices.push(a, a + 1, b, a + 1, b + 1, b);
+      }
+    }
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    return geometry;
+  }, []);
 
   useFrame((_, delta) => {
     if (!padRef.current) return;
@@ -928,9 +964,26 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
         onSelect();
       }}
     >
-      <group scale={pad.scale}>
-        <primitive object={pad.object} position={pad.offset} />
-      </group>
+      <mesh position={[0, 0.002, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.46, 0.004, 0.46]} />
+        <meshStandardMaterial color="#d6b239" roughness={0.94} />
+      </mesh>
+      {Array.from({ length: 18 }, (_, i) => (
+        <mesh key={i} position={[0, 0.005 + i * 0.0025, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.456, 0.0025, 0.456]} />
+          <meshStandardMaterial
+            color={i % 3 === 0 ? "#f4d153" : "#f7d957"}
+            roughness={0.94}
+          />
+        </mesh>
+      ))}
+      <mesh geometry={sheetGeometry} castShadow receiveShadow>
+        <meshStandardMaterial
+          map={noteTexture}
+          roughness={0.94}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
 
       {hovered && (
         <Html position={[0, 0.42, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>

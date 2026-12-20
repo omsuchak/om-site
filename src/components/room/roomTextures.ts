@@ -414,8 +414,8 @@ export function createBookSpineTexture(
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = textHex;
-  ctx.font = "600 100px Georgia, 'Times New Roman', serif";
+  ctx.fillStyle = accentHex;
+  ctx.font = "700 160px Georgia, 'Times New Roman', serif";
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate(-Math.PI / 2);
@@ -529,30 +529,76 @@ export function createSmallWindowCityTexture(): THREE.CanvasTexture {
 
 export function createPenBarrelLogoTexture(symbol: "x" | "in"): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 1024;
+  canvas.width = 1024;
+  canvas.height = 2048;
   const ctx = canvas.getContext("2d")!;
 
   ctx.save();
   ctx.translate(canvas.width / 2, canvas.height / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = "#ffffff";
   if (symbol === "in") {
+    ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = "800 220px Arial, sans-serif";
+    ctx.font = "700 760px Arial, sans-serif";
+    ctx.save();
+    ctx.scale(0.58, 1.45);
     ctx.fillText("in", 0, 0);
+    ctx.restore();
   } else {
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 38;
-    ctx.lineCap = "square";
+    ctx.lineWidth = 128;
+    ctx.lineCap = "butt";
+    ctx.lineJoin = "miter";
     ctx.beginPath();
-    ctx.moveTo(-90, -82);
-    ctx.lineTo(90, 82);
-    ctx.moveTo(90, -82);
-    ctx.lineTo(-90, 82);
+    ctx.moveTo(-205, -480);
+    ctx.lineTo(205, 480);
+    ctx.moveTo(205, -480);
+    ctx.lineTo(-205, 480);
     ctx.stroke();
   }
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
+  return tex;
+}
+
+export function createStickyNoteTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.fillStyle = "#f6d653";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(255, 248, 196, 0.16)";
+  for (let y = 0; y < canvas.height; y += 8) {
+    ctx.fillRect(0, y, canvas.width, 1);
+  }
+
+  ctx.save();
+  ctx.translate(245, 294);
+  ctx.rotate(-0.08);
+  ctx.globalAlpha = 0.38;
+  ctx.fillStyle = "#806b35";
+  ctx.font = 'italic 104px "Comic Sans MS", "Segoe Print", cursive';
+  ctx.fillText("notes", 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(112, 93, 48, 0.22)";
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(230, 390);
+  ctx.bezierCurveTo(390, 365, 490, 408, 655, 382);
+  ctx.moveTo(240, 458);
+  ctx.bezierCurveTo(390, 438, 486, 470, 650, 446);
+  ctx.moveTo(244, 526);
+  ctx.bezierCurveTo(375, 508, 475, 548, 610, 520);
+  ctx.stroke();
   ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);

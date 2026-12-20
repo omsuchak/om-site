@@ -16,52 +16,224 @@ import {
 /**
  * True-to-size midnight-green Philadelphia Eagles cap with the official Eagles logo.
  */
+function createCapBrimGeometry() {
+  const rows = 16;
+  const columns = 24;
+  const layerSize = (rows + 1) * (columns + 1);
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let layer = 0; layer < 2; layer++) {
+    for (let row = 0; row <= rows; row++) {
+      const t = row / rows;
+      const halfWidth = 0.15 + t * 0.035;
+      for (let column = 0; column <= columns; column++) {
+        const u = column / columns;
+        const x = (u * 2 - 1) * halfWidth;
+        const y =
+          0.014 +
+          t * 0.01 +
+          Math.pow(x / halfWidth, 2) * t * 0.045 -
+          layer * 0.012;
+        const z = 0.045 + t * 0.34;
+        positions.push(x, y, z);
+        uvs.push(u, t);
+      }
+    }
+  }
+
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const a = row * (columns + 1) + column;
+      const b = a + columns + 1;
+      const c = a + 1;
+      const d = b + 1;
+      indices.push(a, b, d, a, d, c);
+      const bottomOffset = layerSize;
+      indices.push(
+        bottomOffset + a,
+        bottomOffset + d,
+        bottomOffset + b,
+        bottomOffset + a,
+        bottomOffset + c,
+        bottomOffset + d
+      );
+    }
+  }
+
+  const addEdge = (topA: number, topB: number, bottomA: number, bottomB: number) => {
+    indices.push(topA, bottomA, topB, topB, bottomA, bottomB);
+  };
+  const lastRow = rows * (columns + 1);
+  for (let column = 0; column < columns; column++) {
+    addEdge(column, column + 1, layerSize + column, layerSize + column + 1);
+    const frontA = lastRow + column;
+    const frontB = frontA + 1;
+    addEdge(frontA, frontB, layerSize + frontA, layerSize + frontB);
+  }
+  for (let row = 0; row < rows; row++) {
+    const leftA = row * (columns + 1);
+    const leftB = leftA + columns + 1;
+    addEdge(leftA, leftB, layerSize + leftA, layerSize + leftB);
+    const rightA = leftA + columns;
+    const rightB = leftB + columns;
+    addEdge(rightA, rightB, layerSize + rightA, layerSize + rightB);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function createCapBrimEdgeGeometry() {
+  const halfWidth = 0.185;
+  const points = Array.from({ length: 25 }, (_, i) => {
+    const x = (i / 24) * halfWidth * 2 - halfWidth;
+    const y = 0.024 + Math.pow(x / halfWidth, 2) * 0.045;
+    return new THREE.Vector3(x, y, 0.385);
+  });
+  return new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(points),
+    32,
+    0.0024,
+    6,
+    false
+  );
+}
+
+function createCapLogoGeometry() {
+  const columns = 16;
+  const rows = 12;
+  const width = 0.14;
+  const height = 0.105;
+  const centerY = 0.085;
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const indices: number[] = [];
+
+  for (let row = 0; row <= rows; row++) {
+    const v = row / rows;
+    const y = centerY + height / 2 - v * height;
+    for (let column = 0; column <= columns; column++) {
+      const u = column / columns;
+      const x = (u - 0.5) * width;
+      const scaledY = y * 0.82;
+      const z = Math.sqrt(Math.max(0.19 ** 2 - x ** 2 - scaledY ** 2, 0)) + 0.003;
+      positions.push(x, y, z);
+      uvs.push(u, 1 - v);
+    }
+  }
+
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const a = row * (columns + 1) + column;
+      const b = a + columns + 1;
+      const c = a + 1;
+      const d = b + 1;
+      indices.push(a, b, d, a, d, c);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function EaglesCap({ position }: { position: [number, number, number] }) {
   const logoTex = useTexture("/images/eagles-logo.png");
+  const logoGeometry = useMemo(() => createCapLogoGeometry(), []);
+  const capPanels = useMemo(
+    () =>
+      Array.from({ length: 6 }, (_, i) =>
+        new THREE.SphereGeometry(
+          0.19,
+          12,
+          16,
+          (i * Math.PI) / 3,
+          Math.PI / 3,
+          0,
+          Math.PI / 2
+        )
+      ),
+    []
+  );
+  const panelSeams = useMemo(
+    () =>
+      Array.from({ length: 6 }, (_, i) => {
+        const phi = (i * Math.PI) / 3;
+        const points = Array.from({ length: 17 }, (_, j) => {
+          const theta = (j / 16) * (Math.PI / 2);
+          return new THREE.Vector3(
+            0.19 * Math.sin(theta) * Math.sin(phi),
+            0.19 * Math.cos(theta),
+            0.19 * Math.sin(theta) * Math.cos(phi)
+          );
+        });
+        return new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(points),
+          24,
+          0.0024,
+          6,
+          false
+        );
+      }),
+    []
+  );
+  const brimGeometry = useMemo(() => createCapBrimGeometry(), []);
+  const brimEdgeGeometry = useMemo(() => createCapBrimEdgeGeometry(), []);
 
   return (
-    <group position={position} rotation={[0, -0.28, 0]} scale={1.48}>
-      {/* Structured midnight-green 6-panel crown */}
-      <mesh position={[0, 0.015, 0]} scale={[1.0, 0.78, 1.06]} castShadow receiveShadow>
-        <sphereGeometry args={[0.19, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.54]} />
-        <meshStandardMaterial color="#004c54" roughness={0.82} />
-      </mesh>
-
-      {/* Panel seam ribs */}
-      {[0, Math.PI / 3, (2 * Math.PI) / 3].map((ang, i) => (
-        <mesh key={i} position={[0, 0.02, 0]} rotation={[0, ang, 0]} scale={[1.005, 0.785, 1.065]}>
-          <torusGeometry args={[0.19, 0.0028, 8, 32, Math.PI]} />
-          <meshStandardMaterial color="#00363c" roughness={0.88} />
+    <group position={position} rotation={[0, -0.38, 0]} scale={1.48}>
+      <group scale={[1, 0.82, 1]}>
+        {capPanels.map((geometry, i) => (
+          <mesh key={i} geometry={geometry} castShadow receiveShadow>
+            <meshStandardMaterial
+              color={i % 2 === 0 ? "#045047" : "#064b43"}
+              roughness={0.82}
+            />
+          </mesh>
+        ))}
+        {panelSeams.map((geometry, i) => (
+          <mesh key={i} geometry={geometry}>
+            <meshStandardMaterial color="#1a786b" roughness={0.9} />
+          </mesh>
+        ))}
+        <mesh position={[0, 0.195, 0]} castShadow>
+          <sphereGeometry args={[0.014, 16, 10]} />
+          <meshStandardMaterial color="#338879" roughness={0.82} />
         </mesh>
-      ))}
+        <mesh geometry={logoGeometry}>
+          <meshStandardMaterial
+            map={logoTex}
+            transparent
+            roughness={0.72}
+            alphaTest={0.05}
+          />
+        </mesh>
+      </group>
 
-      {/* Crown top button */}
-      <mesh position={[0, 0.168, 0]} castShadow>
-        <cylinderGeometry args={[0.018, 0.018, 0.012, 16]} />
-        <meshStandardMaterial color="#a5acaf" roughness={0.45} metalness={0.3} />
-      </mesh>
-
-      {/* Curved midnight-green brim / visor */}
       <mesh
-        position={[0, 0.02, 0.215]}
-        rotation={[0.08, 0, 0]}
-        scale={[1.08, 0.13, 1.15]}
+        position={[0, 0.008, 0]}
+        rotation={[Math.PI / 2, 0, 0]}
         castShadow
         receiveShadow
       >
-        <cylinderGeometry args={[0.165, 0.17, 0.08, 32, 1, false, -Math.PI * 0.55, Math.PI * 1.1]} />
-        <meshStandardMaterial color="#003c43" roughness={0.78} />
+        <torusGeometry args={[0.175, 0.008, 8, 64]} />
+        <meshStandardMaterial color="#073b35" roughness={0.85} />
       </mesh>
 
-      {/* Official Philadelphia Eagles logo on the front crown */}
-      <mesh position={[0, 0.095, 0.196]} rotation={[-0.28, 0, 0]}>
-        <planeGeometry args={[0.14, 0.14]} />
-        <meshStandardMaterial
-          map={logoTex}
-          transparent
-          roughness={0.38}
-          alphaTest={0.05}
-        />
+      <mesh geometry={brimGeometry} castShadow receiveShadow>
+        <meshStandardMaterial color="#0b6055" roughness={0.84} />
+      </mesh>
+      <mesh geometry={brimEdgeGeometry}>
+        <meshStandardMaterial color="#1a786b" roughness={0.82} />
       </mesh>
     </group>
   );
