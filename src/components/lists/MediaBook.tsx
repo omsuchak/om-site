@@ -172,7 +172,7 @@ function Contents({
               }}
               onMouseDown={(e) => e.stopPropagation()}
               onTouchStart={(e) => e.stopPropagation()}
-              className="group flex w-full items-baseline gap-3 text-left"
+              className="group flex w-full items-baseline gap-3 text-left [&_*]:pointer-events-none"
             >
               <span className="w-8 font-serif text-sm text-[#8a6d4b]">{ROMAN[idx]}.</span>
               <span className="font-serif text-2xl text-[#241b13] transition group-hover:text-[#8d4a28]">
@@ -233,7 +233,7 @@ function Entries({ items, section, continued }: { items: MediaItem[]; section: M
               {item.year ? ` · ${item.year}` : ""}
             </p>
             {item.excerpt && item.excerpt.length > 0 && (
-              <div className="mt-3 border-l-2 border-[#c8a363]/70 pl-3.5 font-serif text-[14px] leading-[1.6] text-[#3a2e22]">
+              <div className="mt-3 border-l-2 border-[#c8a363]/70 pl-3.5 font-serif text-[14px] leading-[1.6] text-[#3a2e22] max-sm:[&>span:nth-child(n+3)]:hidden">
                 {item.excerpt.map((line, i) => (
                   <span key={i} className="block">
                     {line}
@@ -248,7 +248,7 @@ function Entries({ items, section, continued }: { items: MediaItem[]; section: M
                 rel="noopener noreferrer"
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
-                className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8d5b25] hover:underline"
+                className="mt-2.5 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8d5b25] hover:underline [&_*]:pointer-events-none"
               >
                 Read
                 <ExternalLink className="h-3 w-3" />
@@ -268,6 +268,7 @@ interface PageFlipApi {
   flipPrev: (corner?: "top" | "bottom") => void;
   turnToPage: (page: number) => void;
   getCurrentPageIndex: () => number;
+  destroy: () => void;
 }
 
 export function MediaBook({ sections }: { sections: MediaListSection[] }) {
@@ -288,6 +289,9 @@ export function MediaBook({ sections }: { sections: MediaListSection[] }) {
     },
     [api]
   );
+
+  // react-pageflip never destroys its StPageFlip instance, which keeps rendering and listening after unmount.
+  useEffect(() => () => bookRef.current?.pageFlip()?.destroy(), []);
 
   // `/lists#movies` style links open the book straight to that chapter.
   useEffect(() => {
