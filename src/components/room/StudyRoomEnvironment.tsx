@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox, useTexture } from "@react-three/drei";
 import * as THREE from "three";
+import { useFittedGLB } from "./RoomModel";
 import {
   createFramedPoemTexture,
   createLeatherMatTexture,
@@ -78,11 +79,55 @@ function ShelfPoemFrame({
 }) {
   const poemTex = useMemo(() => createFramedPoemTexture(), []);
   const [hovered, setHovered] = useState(false);
+  const prepareFrame = useCallback(
+    (object: THREE.Object3D) => {
+      object.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        const materials = Array.isArray(child.material) ? child.material : [child.material];
+        const updated = materials.map((material) => {
+          if (material.name.toLowerCase().includes("artwork")) {
+            poemTex.flipY = false;
+            poemTex.needsUpdate = true;
+            const artwork = new THREE.MeshBasicMaterial({
+              map: poemTex,
+              color: "#ffffff",
+              side: THREE.DoubleSide,
+            });
+            artwork.name = material.name;
+            return artwork;
+          }
+          const next = material.clone();
+          if (
+            next instanceof THREE.MeshStandardMaterial &&
+            next.name.toLowerCase().includes("glass")
+          ) {
+            next.map = null;
+            next.color.set("#ffffff");
+            next.transparent = true;
+            next.opacity = 0.08;
+            next.depthWrite = false;
+            next.needsUpdate = true;
+          }
+          return next;
+        });
+        child.material = Array.isArray(child.material) ? updated : updated[0];
+      });
+    },
+    [poemTex]
+  );
+  const frame = useFittedGLB(
+    "/models/standing_picture_frame_01.glb",
+    0.5,
+    "height",
+    undefined,
+    prepareFrame
+  );
 
   return (
     <group
       position={position}
-      rotation={[-0.1, -0.06, 0]}
+      rotation={[-0.06, -Math.PI / 2, 0]}
+      scale={hovered ? 1.025 : 1}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -98,41 +143,9 @@ function ShelfPoemFrame({
         onSelect();
       }}
     >
-      <RoundedBox
-        args={[0.46, 0.58, 0.028]}
-        radius={0.008}
-        smoothness={3}
-        position={[0, 0.29, 0]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial
-          color={hovered ? "#3d2f25" : "#2b211a"}
-          roughness={0.4}
-          metalness={0.25}
-        />
-      </RoundedBox>
-      {/* Inner satin brass bevel */}
-      <mesh position={[0, 0.29, 0.012]}>
-        <boxGeometry args={[0.425, 0.545, 0.008]} />
-        <meshStandardMaterial color="#cfa459" roughness={0.28} metalness={0.85} />
-      </mesh>
-      {/* Letterpress poem print */}
-      <mesh position={[0, 0.29, 0.017]}>
-        <planeGeometry args={[0.405, 0.525]} />
-        <meshStandardMaterial map={poemTex} roughness={0.42} />
-      </mesh>
-      {/* Glossy museum glass sheen */}
-      <mesh position={[0, 0.29, 0.019]}>
-        <planeGeometry args={[0.405, 0.525]} />
-        <meshPhysicalMaterial
-          color="#ffffff"
-          transparent
-          opacity={0.07}
-          roughness={0.05}
-          clearcoat={1}
-        />
-      </mesh>
+      <group scale={frame.scale}>
+        <primitive object={frame.object} position={frame.offset} />
+      </group>
 
       {hovered && (
         <Html position={[0, 0.72, 0.05]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
@@ -154,82 +167,49 @@ function ShelfPoemFrame({
  * emerging cleanly from the dark soil inside the pot.
  */
 function ShelfPlant({ position }: { position: [number, number, number] }) {
-  const potGeo = useMemo(() => {
-    const pts = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.095, 0.0),
-      new THREE.Vector2(0.118, 0.165),
-      new THREE.Vector2(0.132, 0.175),
-      new THREE.Vector2(0.132, 0.21),
-      new THREE.Vector2(0.112, 0.21),
-      new THREE.Vector2(0.105, 0.16),
-      new THREE.Vector2(0.0, 0.16),
-    ];
-    return new THREE.LatheGeometry(pts, 40);
+  const preparePlant = useCallback((object: THREE.Object3D) => {
+    const leaves = object.getObjectByName("potted_plant_02_leaves");
+    if (!leaves?.parent) return;
+    const pivot = new THREE.Group();
+    pivot.name = "potted_plant_02_foliage_pivot";
+    pivot.position.copy(leaves.position);
+    leaves.parent.add(pivot);
+    leaves.parent.remove(leaves);
+    leaves.position.set(0, 0, 0);
+    pivot.add(leaves);
   }, []);
+  const plant = useFittedGLB(
+    "/models/potted_plant_02.glb",
+    0.45,
+    "height",
+    undefined,
+    preparePlant
+  );
 
-  const fronds = useMemo(() => {
-    const specs: Array<{ rotY: number; lean: number; height: number; color: string }> = [
-      { rotY: 0.2, lean: 0.14, height: 0.34, color: "#1e5638" },
-      { rotY: 1.35, lean: 0.22, height: 0.3, color: "#2a6e48" },
-      { rotY: 2.5, lean: 0.18, height: 0.32, color: "#225e3d" },
-      { rotY: 3.7, lean: 0.24, height: 0.28, color: "#2e754d" },
-      { rotY: 4.9, lean: 0.16, height: 0.31, color: "#1d5235" },
-      { rotY: 5.7, lean: 0.09, height: 0.36, color: "#266843" },
-    ];
-    return specs.map((sp) => {
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0, 0.155, 0),
-        new THREE.Vector3(sp.lean * 0.28, 0.155 + sp.height * 0.48, 0),
-        new THREE.Vector3(sp.lean * 0.72, 0.155 + sp.height * 0.85, 0),
-        new THREE.Vector3(sp.lean, 0.155 + sp.height, 0),
-      ]);
-      return {
-        ...sp,
-        stemGeo: new THREE.TubeGeometry(curve, 16, 0.008, 8, false),
-        tipPos: [sp.lean, 0.155 + sp.height, 0] as [number, number, number],
-      };
-    });
-  }, []);
+  useFrame(({ clock }) => {
+    const leaves = plant.object.getObjectByName(
+      "potted_plant_02_foliage_pivot"
+    );
+    if (!leaves) return;
+    const t = clock.getElapsedTime();
+    leaves.rotation.z = Math.sin((t * Math.PI * 2) / 7) * 0.025;
+    leaves.rotation.x = Math.sin((t * Math.PI * 2) / 6.4 + 1.1) * 0.025;
+  });
 
   return (
     <group position={position}>
-      {/* Terracotta saucer */}
-      <mesh position={[0, 0.01, 0]} receiveShadow>
-        <cylinderGeometry args={[0.125, 0.105, 0.02, 36]} />
-        <meshStandardMaterial color="#a65238" roughness={0.82} />
-      </mesh>
-      {/* Lathe-turned hollow terracotta pot */}
-      <mesh geometry={potGeo} position={[0, 0.012, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#b85d40" roughness={0.76} />
-      </mesh>
-      {/* Recessed potting soil cleanly inside the pot */}
-      <mesh position={[0, 0.175, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.106, 28]} />
-        <meshStandardMaterial color="#241912" roughness={0.96} />
-      </mesh>
-      {/* Rooted curved botanical stems & tapered leaves */}
-      {fronds.map((f, i) => (
-        <group key={i} rotation={[0, f.rotY, 0]}>
-          <mesh geometry={f.stemGeo} castShadow>
-            <meshStandardMaterial color="#255939" roughness={0.6} />
-          </mesh>
-          <mesh
-            position={f.tipPos}
-            rotation={[0, 0, -0.45 - f.lean]}
-            scale={[0.048, 0.11, 0.012]}
-            castShadow
-          >
-            <sphereGeometry args={[1, 16, 16]} />
-            <meshPhysicalMaterial
-              color={f.color}
-              roughness={0.32}
-              clearcoat={0.45}
-              clearcoatRoughness={0.25}
-            />
-          </mesh>
-        </group>
-      ))}
+      <group scale={plant.scale}>
+        <primitive object={plant.object} position={plant.offset} />
+      </group>
+    </group>
+  );
+}
+
+function ShelfVase({ position }: { position: [number, number, number] }) {
+  const vase = useFittedGLB("/models/ceramic_vase_01.glb", 0.22, "height");
+  return (
+    <group position={position} rotation={[0, -0.2, 0]} scale={vase.scale}>
+      <primitive object={vase.object} position={vase.offset} />
     </group>
   );
 }
@@ -439,6 +419,7 @@ export function StudyRoomEnvironment({
 
         {/* Clickable framed "Nightclub" poem by Billy Collins */}
         <ShelfPoemFrame position={[0.14, 0.045, -0.09]} onSelect={onOpenPoem} />
+        <ShelfVase position={[-0.28, 0.045, -0.03]} />
 
         {/* True-to-size midnight-green Philadelphia Eagles cap with official logo */}
         <EaglesCap position={[0.92, 0.045, 0.02]} />
@@ -454,7 +435,7 @@ export function StudyRoomEnvironment({
           args={[6.6, 0.14, 2.94]}
           radius={0.03}
           smoothness={4}
-          position={[0, -0.07, 0.0]}
+          position={[0, -0.07, 0.015]}
           receiveShadow
           castShadow
         >

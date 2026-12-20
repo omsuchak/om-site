@@ -5,11 +5,12 @@ import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { SITE_PROFILE } from "@/content/site";
+import { useFittedGLB } from "./RoomModel";
 import {
   createBookSpineTexture,
   createMacScreenTexture,
   createPageBlockTexture,
-  createPenBadgeTexture,
+  createPenBarrelLogoTexture,
 } from "./roomTextures";
 
 interface DeskObjectsProps {
@@ -373,7 +374,7 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
 }
 
 /**
- * Tactile terracotta linen notebook with cream elastic band & brass fountain pen -> /essays.
+ * Tactile terracotta linen notebook with cream elastic band & brass fountain pen.
  */
 function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
   const [hovered, setHovered] = useState(false);
@@ -454,8 +455,7 @@ function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
           <div className="whitespace-nowrap rounded-full border border-amber-300/40 bg-[#121820]/92 px-3 py-1 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-orange-400" />
-              <span className="font-medium text-white">Essays</span>
-              <span className="text-slate-300/80">· Notebook</span>
+              <span className="font-medium text-white">Notebook</span>
             </div>
           </div>
         </Html>
@@ -471,8 +471,8 @@ function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
 function BrandedPenCup() {
   const [hoveredPen, setHoveredPen] = useState<"x" | "linkedin" | null>(null);
 
-  const xBadge = useMemo(() => createPenBadgeTexture("𝕏", "#14171c", "#ffffff"), []);
-  const liBadge = useMemo(() => createPenBadgeTexture("in", "#0a66c2", "#ffffff"), []);
+  const xLogo = useMemo(() => createPenBarrelLogoTexture("x"), []);
+  const liLogo = useMemo(() => createPenBarrelLogoTexture("in"), []);
 
   // Lathe-turned sculpted ceramic mug profile (real wall thickness & curved taper)
   const mugGeo = useMemo(() => {
@@ -507,6 +507,37 @@ function BrandedPenCup() {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
+  const penProfile = useMemo(
+    () =>
+      new THREE.LatheGeometry(
+        [
+          new THREE.Vector2(0, -0.32),
+          new THREE.Vector2(0.006, -0.315),
+          new THREE.Vector2(0.012, -0.28),
+          new THREE.Vector2(0.018, -0.23),
+          new THREE.Vector2(0.018, -0.2),
+          new THREE.Vector2(0.026, -0.17),
+          new THREE.Vector2(0.027, 0.17),
+          new THREE.Vector2(0.03, 0.2),
+          new THREE.Vector2(0.03, 0.275),
+          new THREE.Vector2(0.026, 0.31),
+          new THREE.Vector2(0, 0.32),
+        ],
+        32
+      ),
+    []
+  );
+  const clipGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.008, 0.295, 0.005),
+      new THREE.Vector3(0.018, 0.27, 0.024),
+      new THREE.Vector3(0.02, 0.19, 0.031),
+      new THREE.Vector3(0.018, 0.1, 0.03),
+      new THREE.Vector3(0.012, 0.075, 0.019),
+    ]);
+    return new THREE.TubeGeometry(curve, 20, 0.0032, 8, false);
+  }, []);
+
   return (
     <group position={[2.18, 0.018, -0.46]} rotation={[0, -0.25, 0]}>
       {/* Unglazed speckled stoneware foot ring */}
@@ -540,91 +571,84 @@ function BrandedPenCup() {
         <meshPhysicalMaterial color="#ece2d0" roughness={0.18} clearcoat={0.85} />
       </mesh>
 
-      {/* X-branded pen */}
-      <group
-        position={[-0.06, 0.46, 0.02]}
-        rotation={[0.08, 0, 0.16]}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredPen("x");
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredPen(null);
-          document.body.style.cursor = "auto";
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          openExternal(SITE_PROFILE.links.x);
-        }}
-      >
-        <mesh position={[0, hoveredPen === "x" ? 0.14 : 0.08, 0]} castShadow>
-          <cylinderGeometry args={[0.03, 0.026, 0.62, 18]} />
-          <meshStandardMaterial color="#1a1e26" roughness={0.25} metalness={0.5} />
-        </mesh>
-        <group position={[0, hoveredPen === "x" ? 0.48 : 0.42, 0]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.095, 0.095, 0.026, 28]} />
-            <meshStandardMaterial color="#181c24" roughness={0.25} metalness={0.4} />
-          </mesh>
-          <mesh position={[0, 0, 0.015]}>
-            <circleGeometry args={[0.088, 28]} />
-            <meshBasicMaterial map={xBadge} toneMapped={false} />
-          </mesh>
-        </group>
+      {(
+        [
+          {
+            brand: "x",
+            color: "#171a20",
+            metalness: 0.45,
+            logo: xLogo,
+            position: [-0.055, 0.46, 0.02] as [number, number, number],
+            rotation: [0.08, 0, 0.12] as [number, number, number],
+            url: SITE_PROFILE.links.x,
+            label: "X · @omsuchak",
+          },
+          {
+            brand: "linkedin",
+            color: "#0a66c2",
+            metalness: 0.25,
+            logo: liLogo,
+            position: [0.065, 0.46, -0.02] as [number, number, number],
+            rotation: [-0.06, 0, -0.14] as [number, number, number],
+            url: SITE_PROFILE.links.linkedin,
+            label: "LinkedIn · /in/omsuchak",
+          },
+        ] as const
+      ).map((pen) => {
+        const isHovered = hoveredPen === pen.brand;
+        return (
+          <group
+            key={pen.brand}
+            position={pen.position}
+            rotation={pen.rotation}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              setHoveredPen(pen.brand);
+              document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={(e) => {
+              e.stopPropagation();
+              setHoveredPen(null);
+              document.body.style.cursor = "auto";
+            }}
+            onClick={(e) => {
+              e.stopPropagation();
+              openExternal(pen.url);
+            }}
+          >
+            <mesh geometry={penProfile} castShadow>
+              <meshStandardMaterial color={pen.color} roughness={0.24} metalness={pen.metalness} />
+            </mesh>
+            <mesh position={[0, -0.288, 0]} rotation={[0, 0, Math.PI]}>
+              <coneGeometry args={[0.014, 0.065, 16]} />
+              <meshStandardMaterial color="#b8c0c8" roughness={0.2} metalness={0.88} />
+            </mesh>
+            <mesh position={[0, -0.158, 0]}>
+              <cylinderGeometry args={[0.027, 0.027, 0.014, 24]} />
+              <meshStandardMaterial color="#aeb7c0" roughness={0.22} metalness={0.85} />
+            </mesh>
+            <mesh position={[0, 0.205, 0]}>
+              <cylinderGeometry args={[0.0305, 0.0305, 0.012, 24]} />
+              <meshStandardMaterial color="#c3cbd1" roughness={0.2} metalness={0.9} />
+            </mesh>
+            <mesh geometry={clipGeo} castShadow>
+              <meshStandardMaterial color="#dce2e7" roughness={0.18} metalness={0.92} />
+            </mesh>
+            <mesh position={[0, 0.09, 0]}>
+              <cylinderGeometry args={[0.031, 0.031, 0.16, 32, 1, true, -0.5, 1]} />
+              <meshBasicMaterial map={pen.logo} transparent depthWrite={false} toneMapped={false} />
+            </mesh>
 
-        {hoveredPen === "x" && (
-          <Html position={[0, 0.72, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
-            <div className="whitespace-nowrap rounded-full border border-white/25 bg-[#121820]/95 px-3 py-1 shadow-xl backdrop-blur-md">
-              <span className="text-[11px] font-medium text-white">X · @omsuchak</span>
-            </div>
-          </Html>
-        )}
-      </group>
-
-      {/* LinkedIn-branded pen */}
-      <group
-        position={[0.075, 0.46, -0.02]}
-        rotation={[-0.06, 0, -0.19]}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredPen("linkedin");
-          document.body.style.cursor = "pointer";
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          setHoveredPen(null);
-          document.body.style.cursor = "auto";
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          openExternal(SITE_PROFILE.links.linkedin);
-        }}
-      >
-        <mesh position={[0, hoveredPen === "linkedin" ? 0.14 : 0.08, 0]} castShadow>
-          <cylinderGeometry args={[0.03, 0.026, 0.62, 18]} />
-          <meshStandardMaterial color="#0a66c2" roughness={0.25} metalness={0.3} />
-        </mesh>
-        <group position={[0, hoveredPen === "linkedin" ? 0.48 : 0.42, 0]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <cylinderGeometry args={[0.095, 0.095, 0.026, 28]} />
-            <meshStandardMaterial color="#0a66c2" roughness={0.25} metalness={0.3} />
-          </mesh>
-          <mesh position={[0, 0, 0.015]}>
-            <circleGeometry args={[0.088, 28]} />
-            <meshBasicMaterial map={liBadge} toneMapped={false} />
-          </mesh>
-        </group>
-
-        {hoveredPen === "linkedin" && (
-          <Html position={[0, 0.72, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
-            <div className="whitespace-nowrap rounded-full border border-sky-400/40 bg-[#121820]/95 px-3 py-1 shadow-xl backdrop-blur-md">
-              <span className="text-[11px] font-medium text-sky-100">LinkedIn · /in/omsuchak</span>
-            </div>
-          </Html>
-        )}
-      </group>
+            {isHovered && (
+              <Html position={[0, 0.4, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+                <div className="whitespace-nowrap rounded-full border border-white/25 bg-[#121820]/95 px-3 py-1 shadow-xl backdrop-blur-md">
+                  <span className="text-[11px] font-medium text-white">{pen.label}</span>
+                </div>
+              </Html>
+            )}
+          </group>
+        );
+      })}
     </group>
   );
 }
@@ -636,9 +660,10 @@ function BrandedPenCup() {
 function HardcoverBook({
   label,
   subtitle,
-  y,
+  position,
   rotY,
-  width,
+  rotZ = 0,
+  height,
   depth,
   thickness,
   bgHex,
@@ -648,15 +673,16 @@ function HardcoverBook({
 }: {
   label: string;
   subtitle: string;
-  y: number;
+  position: [number, number, number];
   rotY: number;
-  width: number;
+  rotZ?: number;
+  height: number;
   depth: number;
   thickness: number;
   bgHex: string;
   textHex: string;
   accentHex: string;
-  onSelect: () => void;
+  onSelect?: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
   const groupRef = useRef<THREE.Group>(null);
@@ -666,73 +692,112 @@ function HardcoverBook({
     [label, bgHex, textHex, accentHex]
   );
   const pageTex = useMemo(() => createPageBlockTexture(), []);
+  const spineRadius = thickness * 0.52;
+  const boardThickness = 0.016;
+  const boardGeometry = useMemo(() => {
+    const shape = new THREE.Shape();
+    const w = depth + 0.02;
+    const h = height + 0.02;
+    const r = 0.012;
+    shape.moveTo(-w / 2 + r, -h / 2);
+    shape.lineTo(w / 2 - r, -h / 2);
+    shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+    shape.lineTo(w / 2, h / 2 - r);
+    shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
+    shape.lineTo(-w / 2 + r, h / 2);
+    shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
+    shape.lineTo(-w / 2, -h / 2 + r);
+    shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+    return new THREE.ExtrudeGeometry(shape, {
+      depth: boardThickness,
+      bevelEnabled: true,
+      bevelSegments: 2,
+      bevelSize: 0.0025,
+      bevelThickness: 0.0025,
+      curveSegments: 6,
+    });
+  }, [depth, height]);
+  const spineGeometry = useMemo(
+    () =>
+      new THREE.CylinderGeometry(
+        spineRadius,
+        spineRadius,
+        height,
+        24,
+        1,
+        true,
+        -Math.PI / 2,
+        Math.PI
+      ),
+    [height, spineRadius]
+  );
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
     const t = Math.min(1, delta * 9);
-    const targetZ = hovered ? 0.14 : 0;
+    const targetZ = position[2] + (hovered ? 0.08 : 0);
     groupRef.current.position.z = THREE.MathUtils.lerp(groupRef.current.position.z, targetZ, t);
   });
 
-  const boardH = 0.018;
-  const pageH = thickness - boardH * 2;
+  const clickable = Boolean(onSelect);
 
   return (
     <group
       ref={groupRef}
-      position={[0, y, 0]}
-      rotation={[0, rotY, 0]}
-      onPointerOver={(e) => {
+      position={position}
+      rotation={[0, rotY, rotZ]}
+      onPointerOver={clickable ? (e) => {
         e.stopPropagation();
         setHovered(true);
         document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={(e) => {
+      } : undefined}
+      onPointerOut={clickable ? (e) => {
         e.stopPropagation();
         setHovered(false);
         document.body.style.cursor = "auto";
-      }}
-      onClick={(e) => {
+      } : undefined}
+      onClick={clickable ? (e) => {
         e.stopPropagation();
-        onSelect();
-      }}
+        onSelect?.();
+      } : undefined}
     >
-      {/* Top & bottom overhanging cloth cover boards */}
-      <RoundedBox
-        args={[width, boardH, depth]}
-        radius={0.006}
-        smoothness={3}
-        position={[0, thickness / 2 - boardH / 2, 0]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color={bgHex} roughness={0.62} />
-      </RoundedBox>
-      <RoundedBox
-        args={[width, boardH, depth]}
-        radius={0.006}
-        smoothness={3}
-        position={[0, -thickness / 2 + boardH / 2, 0]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color={bgHex} roughness={0.62} />
-      </RoundedBox>
-
-      {/* Recessed striated cream paper block */}
-      <mesh position={[0, 0, -0.015]} castShadow>
-        <boxGeometry args={[width - 0.06, pageH, depth - 0.05]} />
+      <mesh position={[0, height / 2, 0]} castShadow receiveShadow>
+        <boxGeometry args={[thickness - 0.028, height - 0.035, depth - 0.035]} />
         <meshStandardMaterial map={pageTex} roughness={0.86} />
       </mesh>
-
-      {/* Crisp titled cloth spine facing the viewer */}
-      <mesh position={[0, 0, depth / 2 - 0.004]}>
-        <boxGeometry args={[width - 0.008, thickness - 0.004, 0.016]} />
-        <meshStandardMaterial map={spineTex} roughness={0.55} />
+      {[-thickness / 2, thickness / 2 - boardThickness].map((x, index) => (
+        <mesh
+          key={index}
+          geometry={boardGeometry}
+          position={[x, height / 2, 0]}
+          rotation={[0, Math.PI / 2, 0]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial color={bgHex} roughness={0.58} />
+        </mesh>
+      ))}
+      <mesh
+        geometry={spineGeometry}
+        position={[0, height / 2, depth / 2 - spineRadius]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial map={spineTex} roughness={0.56} color={bgHex} />
       </mesh>
+      {[0.012, height - 0.012].map((y) => (
+        <mesh
+          key={y}
+          position={[0, y, depth / 2 - spineRadius]}
+          rotation={[0, 0, Math.PI / 2]}
+        >
+          <cylinderGeometry args={[0.009, 0.009, thickness * 0.72, 12]} />
+          <meshStandardMaterial color={accentHex} roughness={0.3} metalness={0.58} />
+        </mesh>
+      ))}
 
-      {hovered && (
-        <Html position={[0, thickness * 0.9, depth * 0.55]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+      {hovered && clickable && (
+        <Html position={[0, height + 0.06, depth * 0.55]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
           <div className="whitespace-nowrap rounded-full border border-white/25 bg-[#121820]/94 px-3 py-1 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
@@ -754,45 +819,70 @@ function ProjectBookStack({
   onOpenWorldwatch: () => void;
 }) {
   return (
-    <group position={[-0.86, 1.606, -1.12]} rotation={[0, 0.04, 0]}>
+    <group>
       <HardcoverBook
-        label="more"
-        subtitle="GitHub"
-        y={0.095}
-        rotY={0.02}
-        width={1.12}
-        depth={0.46}
-        thickness={0.185}
-        bgHex="#26476b"
+        label=""
+        subtitle=""
+        position={[-1.39, 1.606, -1.13]}
+        rotY={0.01}
+        height={0.43}
+        depth={0.29}
+        thickness={0.11}
+        bgHex="#b7a88d"
+        textHex="#f2ecde"
+        accentHex="#d0be9b"
+      />
+      <HardcoverBook
+        label="Bard"
+        subtitle="/bard"
+        position={[-1.23, 1.606, -1.13]}
+        rotY={-0.01}
+        height={0.46}
+        depth={0.32}
+        thickness={0.125}
+        bgHex="#1f5c45"
         textHex="#f5f1e6"
         accentHex="#e0b566"
-        onSelect={() => window.open(SITE_PROFILE.links.github, "_blank", "noopener,noreferrer")}
+        onSelect={onOpenBard}
       />
       <HardcoverBook
         label="WorldWatch"
         subtitle="/worldwatch"
-        y={0.28}
-        rotY={-0.02}
-        width={1.06}
-        depth={0.44}
-        thickness={0.185}
+        position={[-1.06, 1.606, -1.13]}
+        rotY={0.015}
+        height={0.48}
+        depth={0.34}
+        thickness={0.13}
         bgHex="#b84a32"
         textHex="#fbf7ee"
         accentHex="#f0c878"
         onSelect={onOpenWorldwatch}
       />
       <HardcoverBook
-        label="Bard"
-        subtitle="/bard"
-        y={0.46}
-        rotY={0.03}
-        width={1.0}
-        depth={0.42}
-        thickness={0.175}
-        bgHex="#1f5c45"
+        label="more"
+        subtitle="GitHub"
+        position={[-0.89, 1.606, -1.13]}
+        rotY={-0.025}
+        rotZ={-0.23}
+        height={0.45}
+        depth={0.33}
+        thickness={0.12}
+        bgHex="#26476b"
         textHex="#faf6ec"
         accentHex="#e8c374"
-        onSelect={onOpenBard}
+        onSelect={() => window.open(SITE_PROFILE.links.github, "_blank", "noopener,noreferrer")}
+      />
+      <HardcoverBook
+        label=""
+        subtitle=""
+        position={[-0.73, 1.606, -1.13]}
+        rotY={0.02}
+        height={0.44}
+        depth={0.3}
+        thickness={0.11}
+        bgHex="#68775f"
+        textHex="#f2ecde"
+        accentHex="#aab493"
       />
     </group>
   );
@@ -803,19 +893,24 @@ function ProjectBookStack({
  */
 function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
   const [hovered, setHovered] = useState(false);
-  const topSheetRef = useRef<THREE.Mesh>(null);
+  const pad = useFittedGLB(
+    "/models/office_notepads.glb",
+    0.46,
+    "footprint",
+    "office_notepads_yellow_pad"
+  );
+  const padRef = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    if (!topSheetRef.current) return;
+    if (!padRef.current) return;
     const t = Math.min(1, delta * 9);
-    const targetRotX = hovered ? -0.14 : -0.03;
-    const targetY = hovered ? 0.072 : 0.056;
-    topSheetRef.current.rotation.x = THREE.MathUtils.lerp(topSheetRef.current.rotation.x, targetRotX, t);
-    topSheetRef.current.position.y = THREE.MathUtils.lerp(topSheetRef.current.position.y, targetY, t);
+    const targetY = hovered ? 0.058 : 0.018;
+    padRef.current.position.y = THREE.MathUtils.lerp(padRef.current.position.y, targetY, t);
   });
 
   return (
     <group
+      ref={padRef}
       position={[2.24, 0.018, 0.54]}
       rotation={[0, -0.18, 0]}
       onPointerOver={(e) => {
@@ -833,27 +928,12 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
         onSelect();
       }}
     >
-      <RoundedBox args={[0.46, 0.052, 0.46]} radius={0.008} smoothness={2} position={[0, 0.026, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#f2c94c" roughness={0.72} />
-      </RoundedBox>
-
-      <mesh ref={topSheetRef} position={[0, 0.056, 0]} rotation={[-0.03, 0, 0]} castShadow>
-        <boxGeometry args={[0.46, 0.006, 0.46]} />
-        <meshStandardMaterial
-          color={hovered ? "#ffe57a" : "#fad859"}
-          roughness={0.68}
-        />
-      </mesh>
-
-      {[-0.09, 0.0, 0.09].map((lz, i) => (
-        <mesh key={i} position={[-0.03 + i * 0.01, 0.064, lz]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[0.28 - i * 0.04, 0.014]} />
-          <meshBasicMaterial color="#6b5012" transparent opacity={0.42} />
-        </mesh>
-      ))}
+      <group scale={pad.scale}>
+        <primitive object={pad.object} position={pad.offset} />
+      </group>
 
       {hovered && (
-        <Html position={[0, 0.3, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+        <Html position={[0, 0.42, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
           <div className="whitespace-nowrap rounded-full border border-yellow-300/45 bg-[#121820]/94 px-3 py-1 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-yellow-300" />

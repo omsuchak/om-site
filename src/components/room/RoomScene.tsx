@@ -106,6 +106,12 @@ export function RoomScene({
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
+          shadow-camera-left={-5}
+          shadow-camera-right={5}
+          shadow-camera-top={5}
+          shadow-camera-bottom={-3}
+          shadow-camera-near={0.1}
+          shadow-camera-far={14}
           shadow-bias={-0.0004}
         />
 
