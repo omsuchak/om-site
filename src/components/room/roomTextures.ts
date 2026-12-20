@@ -86,14 +86,37 @@ export function createMacScreenTexture(): THREE.CanvasTexture {
   ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(188, 285, 1160, 340, 36);
+  ctx.roundRect(188, 230, 1160, 430, 38);
   ctx.fill();
   ctx.stroke();
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "600 116px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Om Suchak's Desk", 768, 488);
+  ctx.font = "600 112px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Om Suchak's Desk", 768, 408);
+
+  // Tactile glowing amber Play pill button right below the title
+  ctx.fillStyle = "#e87e24";
+  ctx.beginPath();
+  ctx.roundRect(578, 478, 380, 102, 51);
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(255, 235, 200, 0.45)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Crisp Play triangle icon
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.moveTo(646, 506);
+  ctx.lineTo(646, 552);
+  ctx.lineTo(684, 529);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.textAlign = "left";
+  ctx.font = "600 38px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("Play welcome", 706, 542);
 
   // Clean macOS glass dock at bottom
   ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
