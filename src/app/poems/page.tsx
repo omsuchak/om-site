@@ -14,16 +14,10 @@ export default function PoemsPage() {
           <span>Back to Om&apos;s desk</span>
         </Link>
 
-        <header className="mt-8 border-b border-amber-200/12 pb-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-amber-400/85">
-            Shelf · Reading List
-          </p>
-          <h1 className="mt-2 font-serif text-4xl font-medium tracking-tight text-amber-50 sm:text-5xl">
+        <header className="mt-8 border-b border-amber-200/12 pb-6">
+          <h1 className="font-serif text-4xl font-medium tracking-tight text-amber-50 sm:text-5xl">
             Om&apos;s Favorite Poems
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-amber-100/65">
-            Poems kept close to the desk — starting with the framed piece on the shelf.
-          </p>
         </header>
 
         <div className="mt-10 space-y-10">

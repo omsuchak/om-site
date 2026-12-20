@@ -41,14 +41,11 @@ export function PoemModal({ onClose }: PoemModalProps) {
       >
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-400/85">
-              Framed on the Shelf · {FRAMED_POEM.year}
-            </p>
-            <h2 className="mt-1.5 font-serif text-3xl font-medium text-amber-50">
+            <h2 className="font-serif text-3xl font-medium text-amber-50">
               {FRAMED_POEM.title}
             </h2>
             <p className="mt-1 text-sm italic text-amber-200/70">
-              by {FRAMED_POEM.author}
+              {FRAMED_POEM.author} · {FRAMED_POEM.year}
             </p>
           </div>
           <button

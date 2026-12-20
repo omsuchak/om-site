@@ -126,15 +126,9 @@ export function EssaysRoom({ essays }: EssaysRoomProps) {
   return (
     <div className="space-y-8">
       <div className="max-w-xl">
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-400/90">
-          Room 201 · The Reading Lounge
-        </p>
-        <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-amber-50 sm:text-4xl">
-          Essays & Notes
+        <h1 className="font-serif text-3xl font-medium tracking-tight text-amber-50 sm:text-4xl">
+          Essays
         </h1>
-        <p className="mt-2.5 text-sm leading-relaxed text-amber-100/65">
-          Long-form writing on AI, science, craftsmanship, and the odd things worth building.
-        </p>
       </div>
 
       <div className="grid gap-4">

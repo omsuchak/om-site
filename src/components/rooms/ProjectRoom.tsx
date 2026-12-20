@@ -15,18 +15,13 @@ export function ProjectRoom({ project, roomNumber }: ProjectRoomProps) {
       <div className="flex flex-col justify-between gap-5 border-b border-amber-200/12 pb-7 sm:flex-row sm:items-end">
         <div className="max-w-2xl">
           <div className="flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-400/90">
-            <span>Room {roomNumber}</span>
+            <span>{roomNumber}</span>
             <span>·</span>
             <span>{project.year}</span>
-            <span>·</span>
-            <span>{project.status}</span>
           </div>
           <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-amber-50 sm:text-4xl">
             {project.name}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-amber-100/75">
-            {project.tagline}
-          </p>
         </div>
 
         <a

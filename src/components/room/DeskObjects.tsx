@@ -212,11 +212,11 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
     }
     const a = phaseRef.current;
 
-    // Smooth oval loop in the open zone between the MacBook and pen mug
-    const cx = 1.24;
-    const cz = 0.24;
-    const rx = 0.22;
-    const rz = 0.34;
+    // Smooth oval loop strictly in the clear corridor between MacBook (x <= 0.82) and Mug/StickyNotes (x >= 1.90)
+    const cx = 1.4;
+    const cz = 0.22;
+    const rx = 0.17;
+    const rz = 0.3;
     const x = cx + Math.cos(a) * rx;
     const z = cz + Math.sin(a) * rz;
 
@@ -244,7 +244,7 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
   return (
     <group
       ref={rootRef}
-      position={[1.24, 0.018, 0.24]}
+      position={[1.4, 0.018, 0.22]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -508,7 +508,7 @@ function BrandedPenCup() {
   };
 
   return (
-    <group position={[2.04, 0.018, -0.44]} rotation={[0, -0.25, 0]}>
+    <group position={[2.18, 0.018, -0.46]} rotation={[0, -0.25, 0]}>
       {/* Unglazed speckled stoneware foot ring */}
       <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.162, 0.155, 0.04, 36]} />
@@ -816,7 +816,7 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
 
   return (
     <group
-      position={[2.04, 0.018, 0.46]}
+      position={[2.24, 0.018, 0.54]}
       rotation={[0, -0.18, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
