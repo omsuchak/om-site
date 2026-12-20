@@ -53,3 +53,5 @@ useGLTF.preload("/models/potted_plant_02.glb");
 useGLTF.preload("/models/standing_picture_frame_01.glb");
 useGLTF.preload("/models/office_notepads.glb");
 useGLTF.preload("/models/ceramic_vase_01.glb");
+useGLTF.preload("/models/cat.glb");
+useGLTF.preload("/models/flytrap.glb");

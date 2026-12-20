@@ -13,6 +13,13 @@ import {
   createSmallWindowCityTexture,
 } from "./roomTextures";
 
+interface FlytrapSwayTarget {
+  mesh: THREE.Mesh;
+  positions: Float32Array;
+  weights: Float32Array;
+  phases: Float32Array;
+}
+
 /**
  * True-to-size midnight-green Philadelphia Eagles cap with the official Eagles logo.
  */
@@ -324,41 +331,119 @@ function ShelfPoemFrame({
  * Sculpted lathe-turned terracotta planter with properly rooted glossy botanical leaves
  * emerging cleanly from the dark soil inside the pot.
  */
-function ShelfPlant({ position }: { position: [number, number, number] }) {
-  const preparePlant = useCallback((object: THREE.Object3D) => {
-    const leaves = object.getObjectByName("potted_plant_02_leaves");
-    if (!leaves?.parent) return;
-    const pivot = new THREE.Group();
-    pivot.name = "potted_plant_02_foliage_pivot";
-    pivot.position.copy(leaves.position);
-    leaves.parent.add(pivot);
-    leaves.parent.remove(leaves);
-    leaves.position.set(0, 0, 0);
-    pivot.add(leaves);
+function ShelfFlytrap({ position }: { position: [number, number, number] }) {
+  const [hovered, setHovered] = useState(false);
+  const swayTargets = useRef<FlytrapSwayTarget[]>([]);
+  const prepareFlytrap = useCallback((object: THREE.Object3D) => {
+    swayTargets.current = [];
+    object.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+
+      const geometry = child.geometry.clone();
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox;
+      if (!bounds) return;
+
+      const sourcePositions = geometry.getAttribute("position");
+      const count = sourcePositions.count;
+      const positions = new Float32Array(count * 3);
+      const weights = new Float32Array(count);
+      const phases = new Float32Array(count);
+      const heightRange = Math.max(bounds.max.y - bounds.min.y, 0.0001);
+
+      for (let i = 0; i < count; i++) {
+        const x = sourcePositions.getX(i);
+        const y = sourcePositions.getY(i);
+        const z = sourcePositions.getZ(i);
+        const index = i * 3;
+        positions[index] = x;
+        positions[index + 1] = y;
+        positions[index + 2] = z;
+        weights[i] = THREE.MathUtils.smoothstep(
+          (y - bounds.min.y) / heightRange,
+          0.4,
+          0.76
+        );
+        phases[i] = x * 7.4 + z * 5.2;
+      }
+
+      const dynamicPositions = positions.slice();
+      geometry.setAttribute(
+        "position",
+        new THREE.Float32BufferAttribute(dynamicPositions, 3).setUsage(
+          THREE.DynamicDrawUsage
+        )
+      );
+
+      const sourceNormals = geometry.getAttribute("normal");
+      if (sourceNormals) {
+        const normals = new Float32Array(sourceNormals.count * 3);
+        for (let i = 0; i < sourceNormals.count; i++) {
+          const index = i * 3;
+          normals[index] = sourceNormals.getX(i);
+          normals[index + 1] = sourceNormals.getY(i);
+          normals[index + 2] = sourceNormals.getZ(i);
+        }
+        geometry.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      }
+
+      child.geometry = geometry;
+      swayTargets.current.push({ mesh: child, positions, weights, phases });
+    });
   }, []);
   const plant = useFittedGLB(
-    "/models/potted_plant_02.glb",
+    "/models/flytrap.glb",
     0.45,
     "height",
     undefined,
-    preparePlant
+    prepareFlytrap
   );
 
   useFrame(({ clock }) => {
-    const leaves = plant.object.getObjectByName(
-      "potted_plant_02_foliage_pivot"
-    );
-    if (!leaves) return;
-    const t = clock.getElapsedTime();
-    leaves.rotation.z = Math.sin((t * Math.PI * 2) / 7) * 0.025;
-    leaves.rotation.x = Math.sin((t * Math.PI * 2) / 6.4 + 1.1) * 0.025;
+    const time = (clock.getElapsedTime() * Math.PI * 2) / 6;
+    swayTargets.current.forEach(({ mesh, positions, weights, phases }) => {
+      const geometry = mesh.geometry;
+      const position = geometry.getAttribute("position") as THREE.BufferAttribute;
+      const values = position.array as Float32Array;
+      for (let i = 0; i < weights.length; i++) {
+        const index = i * 3;
+        const weight = weights[i];
+        const phase = phases[i];
+        values[index] = positions[index] + Math.sin(time + phase) * 0.07 * weight;
+        values[index + 1] = positions[index + 1];
+        values[index + 2] =
+          positions[index + 2] +
+          Math.sin(time * 0.84 + phase * 0.72 + 0.9) * 0.06 * weight;
+      }
+      position.needsUpdate = true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    });
   });
 
   return (
-    <group position={position}>
+    <group
+      position={position}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerOut={(event) => {
+        event.stopPropagation();
+        setHovered(false);
+      }}
+    >
       <group scale={plant.scale}>
         <primitive object={plant.object} position={plant.offset} />
       </group>
+      {hovered && (
+        <Html position={[0, 0.58, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+          <div className="whitespace-nowrap rounded-full border border-emerald-300/35 bg-[#121820]/94 px-3 py-1 shadow-xl backdrop-blur-md">
+            <span className="text-[11px] font-medium text-white">Venus flytrap</span>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -588,7 +673,7 @@ export function StudyRoomEnvironment({
         <EaglesCap position={[isPortrait ? 0.84 : 0.92, 0.045, 0.02]} />
 
         {/* Terracotta plant & glowing amber candle */}
-        <ShelfPlant position={[1.64, 0.045, -0.02]} />
+        <ShelfFlytrap position={[1.64, 0.045, -0.02]} />
         <AmberCandle position={[-1.78, 0.045, 0.04]} />
       </group>
 

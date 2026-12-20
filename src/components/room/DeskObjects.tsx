@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Html, RoundedBox, useAnimations, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { SITE_PROFILE } from "@/content/site";
 import {
@@ -21,6 +21,190 @@ interface DeskObjectsProps {
   onOpenBard: () => void;
   onOpenWorldwatch: () => void;
   onOpenSegway: () => void;
+}
+
+const CAT_ANIMATION_CYCLE = ["sleep", "idle", "act-cute"] as const;
+type CatAnimation = (typeof CAT_ANIMATION_CYCLE)[number];
+
+const CAT_HIT_PROXY_FACTORS: Record<
+  CatAnimation,
+  {
+    height: number;
+    width: number;
+    depth: number;
+    offsetX: number;
+    offsetY: number;
+    offsetZ: number;
+    portraitHeight?: number;
+    portraitDepth?: number;
+    portraitWidth?: number;
+    portraitOffsetX?: number;
+    portraitOffsetY?: number;
+  }
+> = {
+  sleep: {
+    height: 0.44,
+    width: 1.35,
+    depth: 0.58,
+    offsetX: -0.1,
+    offsetY: -0.04,
+    offsetZ: 0,
+    portraitHeight: 0.34,
+    portraitWidth: 2.1,
+    portraitOffsetX: -0.7,
+    portraitOffsetY: 0.06,
+  },
+  idle: {
+    height: 1,
+    width: 1.05,
+    depth: 0.45,
+    offsetX: -0.05,
+    offsetY: -0.06,
+    offsetZ: 0,
+    portraitHeight: 0.82,
+    portraitDepth: 0.8,
+    portraitOffsetX: 0,
+  },
+  "act-cute": {
+    height: 1.27,
+    width: 1.05,
+    depth: 0.35,
+    offsetX: -0.12,
+    offsetY: 0.2,
+    offsetZ: 0,
+    portraitHeight: 1.4,
+    portraitDepth: 0.85,
+    portraitOffsetX: 0,
+    portraitOffsetY: 0,
+  },
+};
+
+function DeskCat() {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
+  const { scene, animations } = useGLTF("/models/cat.glb");
+  const { actions, mixer } = useAnimations(animations, scene);
+  const animationRef = useRef<CatAnimation>("sleep");
+  const [animation, setAnimation] = useState<CatAnimation>("sleep");
+  const [hovered, setHovered] = useState(false);
+
+  const model = useMemo(() => {
+    scene.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        child.raycast = () => {};
+      }
+    });
+    scene.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(scene);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const modelSize = bounds.getSize(new THREE.Vector3());
+
+    return {
+      height: modelSize.y,
+      size: modelSize,
+      offset: new THREE.Vector3(-center.x, -bounds.min.y, -center.z),
+      scale: 0.98 / Math.max(modelSize.x, modelSize.z),
+    };
+  }, [scene]);
+  const hitProxyFactors = CAT_HIT_PROXY_FACTORS[animation];
+  const hitProxyHeight =
+    model.height *
+    (isPortrait
+      ? (hitProxyFactors.portraitHeight ?? hitProxyFactors.height)
+      : hitProxyFactors.height);
+  const hitProxyWidth =
+    model.size.x *
+    (isPortrait
+      ? (hitProxyFactors.portraitWidth ?? hitProxyFactors.width)
+      : hitProxyFactors.width);
+  const hitProxyDepth =
+    model.size.z *
+    (isPortrait
+      ? (hitProxyFactors.portraitDepth ?? hitProxyFactors.depth)
+      : hitProxyFactors.depth);
+  const hitProxyOffsetX =
+    model.size.x *
+    (isPortrait
+      ? (hitProxyFactors.portraitOffsetX ?? hitProxyFactors.offsetX)
+      : hitProxyFactors.offsetX);
+  const hitProxyOffsetY =
+    model.height *
+    (isPortrait
+      ? (hitProxyFactors.portraitOffsetY ?? hitProxyFactors.offsetY)
+      : hitProxyFactors.offsetY);
+  const hitProxyOffsetZ = model.size.z * hitProxyFactors.offsetZ;
+
+  useEffect(() => {
+    const sleep = actions.sleep;
+    if (!sleep) return;
+    sleep.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+    return () => {
+      mixer.stopAllAction();
+    };
+  }, [actions, mixer]);
+
+  const cycleAnimation = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    const current = animationRef.current;
+    const currentIndex = CAT_ANIMATION_CYCLE.indexOf(current);
+    const next = CAT_ANIMATION_CYCLE[(currentIndex + 1) % CAT_ANIMATION_CYCLE.length];
+    const nextAction = actions[next];
+    if (!nextAction) return;
+
+    nextAction.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+    actions[current]?.crossFadeTo(nextAction, 0.4, false);
+    animationRef.current = next;
+    setAnimation(next);
+  };
+
+  return (
+    <group
+      position={[
+        isPortrait ? -0.77 : -2.5,
+        isPortrait ? 1.605 : 0.018,
+        isPortrait ? -1.13 : -0.65,
+      ]}
+      rotation={[0, isPortrait ? 0 : Math.PI / 4, 0]}
+      scale={model.scale * (isPortrait ? 0.46 : 1.4)}
+    >
+      <primitive object={scene} position={model.offset} />
+      <mesh
+        position={[
+          hitProxyOffsetX,
+          hitProxyOffsetY + hitProxyHeight / 2,
+          hitProxyOffsetZ,
+        ]}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          setHovered(true);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={(event) => {
+          event.stopPropagation();
+          setHovered(false);
+          document.body.style.cursor = "auto";
+        }}
+        onClick={cycleAnimation}
+      >
+        <boxGeometry args={[hitProxyWidth, hitProxyHeight, hitProxyDepth]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
+      {hovered && (
+        <Html
+          position={[0, model.height + 0.16, 0]}
+          center
+          distanceFactor={6.5}
+          style={{ pointerEvents: "none" }}
+        >
+          <div className="whitespace-nowrap rounded-full border border-white/25 bg-[#121820]/94 px-3 py-1 shadow-xl backdrop-blur-md">
+            <span className="text-[11px] font-medium text-white">Cat</span>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
 }
 
 /**
@@ -840,7 +1024,7 @@ function ProjectBookStack({
   const isPortrait = size.width / size.height < 0.75;
 
   return (
-    <group position={[isPortrait ? 0.6 : 0, 0, 0]}>
+    <group position={[isPortrait ? 0.75 : 0, 0, 0]}>
       <HardcoverBook
         label=""
         subtitle=""
@@ -1056,6 +1240,7 @@ export function DeskObjects({
   return (
     <group>
       <MacBook isSpeaking={isSpeaking} onToggleSpeaker={onToggleSpeaker} />
+      <DeskCat />
       <ToyRobot onSelect={onOpenSegway} />
       <EssaysNotebook onSelect={onOpenEssays} />
       <BrandedPenCup />
