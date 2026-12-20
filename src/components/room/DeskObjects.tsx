@@ -39,6 +39,7 @@ function DeskCat() {
       if (child instanceof THREE.Mesh) {
         child.castShadow = true;
         child.receiveShadow = true;
+        child.raycast = () => {};
       }
     });
     scene.updateMatrixWorld(true);
@@ -48,10 +49,12 @@ function DeskCat() {
 
     return {
       height: modelSize.y,
+      size: modelSize,
       offset: new THREE.Vector3(-center.x, -bounds.min.y, -center.z),
       scale: 0.98 / Math.max(modelSize.x, modelSize.z),
     };
   }, [scene]);
+  const hitProxyHeight = model.height * 1.6;
 
   useEffect(() => {
     const sleep = actions.sleep;
@@ -84,19 +87,25 @@ function DeskCat() {
       ]}
       rotation={[0, isPortrait ? 0 : Math.PI / 4, 0]}
       scale={model.scale * (isPortrait ? 0.46 : 1.4)}
-      onPointerOver={(event) => {
-        event.stopPropagation();
-        setHovered(true);
-        document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={(event) => {
-        event.stopPropagation();
-        setHovered(false);
-        document.body.style.cursor = "auto";
-      }}
-      onClick={cycleAnimation}
     >
       <primitive object={scene} position={model.offset} />
+      <mesh
+        position={[0, hitProxyHeight / 2, 0]}
+        onPointerOver={(event) => {
+          event.stopPropagation();
+          setHovered(true);
+          document.body.style.cursor = "pointer";
+        }}
+        onPointerOut={(event) => {
+          event.stopPropagation();
+          setHovered(false);
+          document.body.style.cursor = "auto";
+        }}
+        onClick={cycleAnimation}
+      >
+        <boxGeometry args={[model.size.x, hitProxyHeight, model.size.z]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+      </mesh>
       {hovered && (
         <Html
           position={[0, model.height + 0.16, 0]}
