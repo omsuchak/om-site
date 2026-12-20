@@ -556,12 +556,14 @@ async function main() {
 
     fs.writeFileSync(outPath, buf);
     usage.totalCreditsUsed += credits;
+    // Keep earlier charges for this poem so regenerations still count toward the cap.
+    const previousCredits = usage.entries[`bard:${item.id}`]?.credits || 0;
     usage.entries[`bard:${item.id}`] = {
       hash,
       modelId: MODEL_ID,
       voiceId,
       voiceKey: item.voiceKey,
-      credits,
+      credits: previousCredits + credits,
       generatedAt: new Date().toISOString(),
     };
     saveUsage(usage);
