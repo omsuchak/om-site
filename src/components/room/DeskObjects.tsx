@@ -175,7 +175,7 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
 
   return (
     <group
-      position={[1.16, 0.018, 0.3]}
+      position={[1.22, 0.018, 0.26]}
       rotation={[0, -0.34, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -316,8 +316,8 @@ function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
   return (
     <group
       ref={groupRef}
-      position={[-1.08, 0.018, 0.56]}
-      rotation={[0, 0.16, 0]}
+      position={[-1.78, 0.018, 0.36]}
+      rotation={[0, 0.14, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -401,7 +401,7 @@ function BrandedPenCup() {
   };
 
   return (
-    <group position={[2.02, 0.018, -0.18]}>
+    <group position={[2.04, 0.018, -0.44]}>
       {/* Glossy glazed forest-sage ceramic cup */}
       <mesh position={[0, 0.23, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.195, 0.165, 0.46, 32]} />
@@ -632,15 +632,15 @@ function ProjectBookStack({
   onOpenWorldwatch: () => void;
 }) {
   return (
-    <group position={[-1.95, 0.018, 0.34]} rotation={[0, 0.24, 0]}>
+    <group position={[-0.78, 1.603, -1.14]} rotation={[0, 0.04, 0]}>
       <HardcoverBook
         label="more"
         subtitle="GitHub"
         y={0.095}
-        rotY={0.03}
-        width={1.16}
-        depth={0.84}
-        thickness={0.19}
+        rotY={0.02}
+        width={1.12}
+        depth={0.46}
+        thickness={0.185}
         bgHex="#26476b"
         textHex="#f5f1e6"
         accentHex="#e0b566"
@@ -649,11 +649,11 @@ function ProjectBookStack({
       <HardcoverBook
         label="WorldWatch"
         subtitle="/worldwatch"
-        y={0.285}
-        rotY={-0.04}
-        width={1.1}
-        depth={0.8}
-        thickness={0.19}
+        y={0.28}
+        rotY={-0.02}
+        width={1.06}
+        depth={0.44}
+        thickness={0.185}
         bgHex="#b84a32"
         textHex="#fbf7ee"
         accentHex="#f0c878"
@@ -662,11 +662,11 @@ function ProjectBookStack({
       <HardcoverBook
         label="Bard"
         subtitle="/bard"
-        y={0.47}
-        rotY={0.06}
-        width={1.04}
-        depth={0.76}
-        thickness={0.18}
+        y={0.46}
+        rotY={0.03}
+        width={1.0}
+        depth={0.42}
+        thickness={0.175}
         bgHex="#1f5c45"
         textHex="#faf6ec"
         accentHex="#e8c374"
@@ -698,8 +698,8 @@ function DeskSpeaker({
 
   return (
     <group
-      position={[-1.2, 0.018, -0.48]}
-      rotation={[0, 0.24, 0]}
+      position={[-1.76, 0.018, -0.58]}
+      rotation={[0, 0.2, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -793,8 +793,8 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
 
   return (
     <group
-      position={[2.02, 0.018, 0.54]}
-      rotation={[0, -0.2, 0]}
+      position={[2.04, 0.018, 0.46]}
+      rotation={[0, -0.18, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);

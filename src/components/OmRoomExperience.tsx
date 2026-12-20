@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
 import { SegwayModal } from "./rooms/SegwayModal";
@@ -16,11 +16,11 @@ const RoomScene = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="fixed inset-0 flex items-center justify-center bg-[#060405]">
+      <div className="fixed inset-0 flex items-center justify-center bg-[#ece5d8]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400/90 shadow-[0_0_20px_#ffaa3d]" />
-          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-amber-100/50">
-            Entering Om&apos;s room
+          <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-600/80" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-stone-500">
+            Entering Om&apos;s desk
           </span>
         </div>
       </div>
@@ -34,13 +34,44 @@ export function OmRoomExperience() {
   const [stickyOpen, setStickyOpen] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showSubtitle, setShowSubtitle] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const stopSpeech = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
     setIsSpeaking(false);
     setShowSubtitle(false);
+  }, []);
+
+  const playSpeechFallback = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(WELCOME_SPEECH);
+      utterance.rate = 0.96;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find((v) => /en-(GB|US)/i.test(v.lang) && /Samantha|Daniel|Google|Natural/i.test(v.name)) ??
+        voices.find((v) => /en/i.test(v.lang));
+      if (preferred) utterance.voice = preferred;
+      utterance.onend = () => {
+        setIsSpeaking(false);
+        setTimeout(() => setShowSubtitle(false), 1800);
+      };
+      utterance.onerror = () => {
+        setIsSpeaking(false);
+        setTimeout(() => setShowSubtitle(false), 4500);
+      };
+      setIsSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    } else {
+      setTimeout(() => setShowSubtitle(false), 5000);
+    }
   }, []);
 
   const handleToggleSpeaker = useCallback(() => {
@@ -50,39 +81,32 @@ export function OmRoomExperience() {
     }
 
     setShowSubtitle(true);
+    setIsSpeaking(true);
 
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(WELCOME_SPEECH);
-      utterance.rate = 0.96;
-      utterance.pitch = 1.0;
-
-      const voices = window.speechSynthesis.getVoices();
-      const preferred =
-        voices.find((v) => /en-(GB|US)/i.test(v.lang) && /Samantha|Daniel|Google|Natural/i.test(v.name)) ??
-        voices.find((v) => /en/i.test(v.lang));
-      if (preferred) utterance.voice = preferred;
-
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => {
-        setIsSpeaking(false);
-        setTimeout(() => setShowSubtitle(false), 1800);
-      };
-      utterance.onerror = () => {
-        setIsSpeaking(false);
-        setTimeout(() => setShowSubtitle(false), 4500);
-      };
-
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
-    } else {
-      // Graceful subtitle-only fallback
-      setTimeout(() => setShowSubtitle(false), 5000);
-    }
-  }, [isSpeaking, showSubtitle, stopSpeech]);
+    // Prefer pre-generated static ElevenLabs MP3 (/audio/welcome.mp3) — 0 live API calls
+    const audio = new Audio("/audio/welcome.mp3");
+    audioRef.current = audio;
+    audio.onended = () => {
+      audioRef.current = null;
+      setIsSpeaking(false);
+      setTimeout(() => setShowSubtitle(false), 1800);
+    };
+    audio.onerror = () => {
+      audioRef.current = null;
+      playSpeechFallback();
+    };
+    audio.play().catch(() => {
+      audioRef.current = null;
+      playSpeechFallback();
+    });
+  }, [isSpeaking, showSubtitle, stopSpeech, playSpeechFallback]);
 
   useEffect(() => {
     return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
       if (typeof window !== "undefined" && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
       }
@@ -90,7 +114,7 @@ export function OmRoomExperience() {
   }, []);
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#060405] select-none">
+    <main className="relative h-screen w-screen overflow-hidden bg-[#ece5d8] select-none">
       <RoomScene
         isSpeaking={isSpeaking}
         onToggleSpeaker={handleToggleSpeaker}
@@ -117,15 +141,15 @@ export function OmRoomExperience() {
             transition={{ duration: 0.3 }}
             className="fixed inset-x-0 bottom-7 z-30 flex justify-center px-4"
           >
-            <div className="flex max-w-xl items-center gap-3.5 rounded-full border border-amber-300/30 bg-[#140b08]/92 px-5 py-3 shadow-2xl backdrop-blur-md">
+            <div className="flex max-w-xl items-center gap-3.5 rounded-full border border-stone-900/15 bg-[#181a1e]/92 px-5 py-3 shadow-2xl backdrop-blur-md">
               <Volume2 className="h-4 w-4 shrink-0 animate-pulse text-amber-400" />
-              <p className="text-xs leading-relaxed text-amber-50/95 sm:text-sm">
+              <p className="text-xs leading-relaxed text-stone-100 sm:text-sm">
                 &ldquo;{WELCOME_SPEECH}&rdquo;
               </p>
               <button
                 onClick={stopSpeech}
                 aria-label="Stop welcome message"
-                className="ml-1 rounded-full p-1 text-amber-200/55 transition hover:bg-amber-900/50 hover:text-amber-100"
+                className="ml-1 rounded-full p-1 text-stone-400 transition hover:bg-white/10 hover:text-white"
               >
                 <VolumeX className="h-3.5 w-3.5" />
               </button>

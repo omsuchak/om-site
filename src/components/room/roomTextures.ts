@@ -81,23 +81,19 @@ export function createMacScreenTexture(): THREE.CanvasTexture {
   ctx.font = "500 17px -apple-system, BlinkMacSystemFont, sans-serif";
   ctx.fillText("omsuchak.com   ·   11:42 PM", 1508, 28);
 
-  // Clean frosted welcome card in center
-  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 2;
+  // Clean frosted welcome card in center — huge, crisp, instantly readable
+  ctx.fillStyle = "rgba(255, 255, 255, 0.09)";
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+  ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.roundRect(298, 315, 940, 290, 32);
+  ctx.roundRect(188, 285, 1160, 340, 36);
   ctx.fill();
   ctx.stroke();
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fcfaf5";
-  ctx.font = "600 72px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Welcome to Om's room", 768, 448);
-
-  ctx.fillStyle = "rgba(240, 244, 240, 0.72)";
-  ctx.font = "400 26px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Click the objects on the desk to explore.", 768, 520);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "600 116px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Om Suchak's Desk", 768, 488);
 
   // Clean macOS glass dock at bottom
   ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
