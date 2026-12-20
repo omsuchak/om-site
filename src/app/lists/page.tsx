@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { FAVORITE_MEDIA_LISTS } from "@/content/lists";
-import { MediaFlipBook } from "@/components/lists/MediaFlipBook";
+import { MediaBookLoader } from "@/components/lists/MediaBookLoader";
 
 export const metadata = {
   title: "Favorite Media — Om Suchak",
@@ -24,7 +24,7 @@ export default function ListsPage() {
           </span>
         </div>
 
-        <MediaFlipBook sections={FAVORITE_MEDIA_LISTS} />
+        <MediaBookLoader sections={FAVORITE_MEDIA_LISTS} />
       </div>
     </main>
   );
