@@ -50,7 +50,7 @@ export function RoomScene({
   onOpenSegway,
 }: RoomSceneProps) {
   return (
-    <div className="fixed inset-0 z-0 h-screen w-screen bg-[#e8e1d4]">
+    <div className="fixed inset-0 z-0 h-screen w-screen bg-[#1c1917]">
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -59,60 +59,63 @@ export function RoomScene({
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.08,
+          toneMappingExposure: 1.12,
         }}
       >
-        <color attach="background" args={["#ece5d8"]} />
+        <color attach="background" args={["#1e1b19"]} />
 
-        {/* Studio softbox reflections */}
+        {/* Architectural mood-lit studio reflections */}
         <Environment resolution={256}>
           <Lightformer
             form="rect"
-            intensity={2.0}
-            color="#fff9f0"
-            position={[-3, 4.5, 3]}
-            scale={[6, 4, 1]}
-            target={[0, 0.5, 0]}
+            intensity={2.4}
+            color="#ffd9a8"
+            position={[-3.2, 3.8, 2.8]}
+            scale={[5, 3, 1]}
+            target={[0, 0.4, 0]}
           />
           <Lightformer
             form="rect"
-            intensity={1.5}
-            color="#f5f8ff"
-            position={[3.5, 4, 2.5]}
-            scale={[6, 4, 1]}
+            intensity={1.1}
+            color="#8ab4e8"
+            position={[4.2, 3.5, 2.5]}
+            scale={[5, 3.5, 1]}
             target={[0, 0.5, 0]}
           />
           <Lightformer
             form="ring"
-            intensity={1.2}
-            color="#ffe9cc"
-            position={[0, 5, 0]}
-            scale={4}
+            intensity={1.5}
+            color="#ffba6b"
+            position={[0, 4.5, -1]}
+            scale={3.5}
             target={[0, 0, 0]}
           />
         </Environment>
 
-        {/* Bright, calm natural daylight-studio lighting (Perfect Days morning light) */}
-        <hemisphereLight args={["#ffffff", "#d8c4a6", 1.05]} />
-        <ambientLight intensity={0.35} color="#fffaf2" />
+        {/* Moody evening studio lighting: warm golden key + cool twilight slate fill */}
+        <hemisphereLight args={["#b4c8e0", "#4d3524", 0.52]} />
+        <ambientLight intensity={0.2} color="#ffe8cc" />
 
-        {/* Main warm daylight key from upper-left window off-camera */}
+        {/* Sculptural warm directional key light raking from left */}
         <directionalLight
-          position={[-3.8, 5.5, 4.2]}
-          intensity={1.6}
-          color="#fff6e8"
+          position={[-4.2, 4.8, 3.8]}
+          intensity={1.65}
+          color="#ffd7a3"
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
           shadow-bias={-0.0004}
         />
 
-        {/* Soft cool fill from right */}
+        {/* Cool twilight rim light from right for rich architectural contrast */}
         <directionalLight
-          position={[3.6, 3.2, 3.0]}
-          intensity={0.55}
-          color="#e8f1ff"
+          position={[4.0, 2.8, 2.6]}
+          intensity={0.62}
+          color="#96bce8"
         />
+
+        {/* Subtle front fill so desk objects remain crisp & readable */}
+        <pointLight position={[0.4, 2.0, 3.4]} color="#fff0dc" intensity={1.8} distance={9} decay={1.9} />
 
         <Suspense fallback={null}>
           <StudyRoomEnvironment />
@@ -127,22 +130,22 @@ export function RoomScene({
           />
           <ContactShadows
             position={[0, 0.017, 0.15]}
-            opacity={0.34}
+            opacity={0.52}
             scale={7.2}
-            blur={1.9}
+            blur={1.75}
             far={2.2}
-            color="#362c22"
+            color="#0c0907"
           />
           <RoomCameraRig />
 
           <EffectComposer multisampling={4}>
             <Bloom
-              intensity={0.18}
-              luminanceThreshold={1.2}
-              luminanceSmoothing={0.35}
+              intensity={0.42}
+              luminanceThreshold={1.0}
+              luminanceSmoothing={0.3}
               mipmapBlur
             />
-            <Vignette eskil={false} offset={0.32} darkness={0.18} />
+            <Vignette eskil={false} offset={0.22} darkness={0.48} />
           </EffectComposer>
         </Suspense>
       </Canvas>

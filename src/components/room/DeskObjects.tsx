@@ -264,7 +264,7 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
           </group>
         ))}
 
-        {/* Ceramic-white Nintendo rounded torso */}
+        {/* Ceramic-white enamel rounded torso with clearcoat */}
         <RoundedBox
           args={[0.37, 0.33, 0.27]}
           radius={0.075}
@@ -273,10 +273,12 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
           castShadow
           receiveShadow
         >
-          <meshStandardMaterial
-            color={hovered ? "#ffffff" : "#f7f4ec"}
-            roughness={0.2}
-            metalness={0.05}
+          <meshPhysicalMaterial
+            color={hovered ? "#ffffff" : "#f5f1e8"}
+            roughness={0.18}
+            metalness={0.08}
+            clearcoat={0.9}
+            clearcoatRoughness={0.12}
           />
         </RoundedBox>
 
@@ -446,10 +448,16 @@ function BrandedPenCup() {
 
   return (
     <group position={[2.04, 0.018, -0.44]}>
-      {/* Glossy glazed forest-sage ceramic cup */}
+      {/* Glossy kiln-fired emerald ceramic cup */}
       <mesh position={[0, 0.23, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.195, 0.165, 0.46, 32]} />
-        <meshStandardMaterial color="#2f7d58" roughness={0.2} metalness={0.08} />
+        <cylinderGeometry args={[0.195, 0.165, 0.46, 36]} />
+        <meshPhysicalMaterial
+          color="#1f6b49"
+          roughness={0.14}
+          metalness={0.05}
+          clearcoat={1}
+          clearcoatRoughness={0.08}
+        />
       </mesh>
       {/* Cream glazed ceramic rim */}
       <mesh position={[0, 0.455, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -676,7 +684,7 @@ function ProjectBookStack({
   onOpenWorldwatch: () => void;
 }) {
   return (
-    <group position={[-0.78, 1.603, -1.14]} rotation={[0, 0.04, 0]}>
+    <group position={[-0.86, 1.606, -1.12]} rotation={[0, 0.04, 0]}>
       <HardcoverBook
         label="more"
         subtitle="GitHub"
