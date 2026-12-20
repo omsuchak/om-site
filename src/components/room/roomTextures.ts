@@ -198,42 +198,29 @@ export function createFramedPoemTexture(): THREE.CanvasTexture {
   ctx.lineWidth = 1;
   ctx.strokeRect(46, 50, 420, 540);
 
-  // Crisp letterpress title & author
+  // Crisp letterpress title
   ctx.textAlign = "center";
   ctx.fillStyle = "#1d1916";
-  ctx.font = "600 44px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Nightclub", 256, 148);
-
-  ctx.fillStyle = "#6e563e";
-  ctx.font = "italic 22px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Billy Collins", 256, 186);
+  ctx.font = "600 42px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Favorite", 256, 152);
+  ctx.fillText("Media", 256, 202);
 
   // Thin brass divider line
   ctx.fillStyle = "#b88e46";
-  ctx.fillRect(196, 212, 120, 2);
+  ctx.fillRect(196, 232, 120, 2);
 
-  // Editorial stanza lines
-  ctx.fillStyle = "rgba(35, 30, 26, 0.78)";
-  ctx.font = "400 18px Georgia, 'Times New Roman', serif";
-  const lines = [
-    "You are so beautiful and I am a fool",
-    "to be in love with you",
-    "is a theme that keeps recurring",
-    "in songs and poems.",
-    "",
-    "There seems to be nearly as many songs",
-    "as there are heartbreaks,",
-    "and tonight the room is dim and warm,",
-    "a voice drifting over the keys.",
-  ];
-  lines.forEach((line, i) => {
-    ctx.fillText(line, 256, 268 + i * 28);
+  // Editorial category list
+  ctx.fillStyle = "rgba(35, 30, 26, 0.82)";
+  ctx.font = "italic 26px Georgia, 'Times New Roman', serif";
+  const categories = ["Poems", "Books", "Essays", "Movies"];
+  categories.forEach((cat, i) => {
+    ctx.fillText(cat, 256, 302 + i * 54);
   });
 
   // Subtle footer flourish
-  ctx.fillStyle = "rgba(110, 86, 62, 0.6)";
+  ctx.fillStyle = "rgba(110, 86, 62, 0.65)";
   ctx.font = "500 13px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("CLICK TO READ  ·  OM'S FAVORITE POEMS", 256, 558);
+  ctx.fillText("OMSUCHAK.COM/LISTS", 256, 558);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;

@@ -137,8 +137,8 @@ function ShelfPoemFrame({
           <div className="whitespace-nowrap rounded-full border border-amber-300/45 bg-[#12161d]/94 px-3 py-1 shadow-xl backdrop-blur-md">
             <div className="flex items-center gap-1.5 text-[11px]">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-              <span className="font-medium text-white">Nightclub</span>
-              <span className="text-slate-300/80">· Billy Collins</span>
+              <span className="font-medium text-white">Favorite Media</span>
+              <span className="text-slate-300/80">· poems / books / essays / movies</span>
             </div>
           </div>
         </Html>

@@ -1,0 +1,64 @@
+[
+  {
+    "id": "poems",
+    "label": "Poems",
+    "items": [
+      {
+        "title": "Nightclub",
+        "creator": "Billy Collins",
+        "year": "1998",
+        "url": "https://www.poetryfoundation.org/poets/billy-collins",
+        "excerpt": [
+          "You are so beautiful and I am a fool",
+          "to be in love with you",
+          "is a theme that keeps recurring",
+          "in songs and poems."
+        ]
+      },
+      {
+        "title": "The Laughing Heart",
+        "creator": "Charles Bukowski",
+        "year": "1992",
+        "url": "https://poets.org/poem/laughing-heart",
+        "excerpt": [
+          "your life is your life",
+          "don't let it be clubbed into dank submission.",
+          "be on the watch.",
+          "there are ways out."
+        ]
+      },
+      {
+        "title": "Having a Coke with You",
+        "creator": "Frank O'Hara",
+        "year": "1960",
+        "url": "https://poets.org/poem/having-coke-you",
+        "excerpt": [
+          "is even more fun than going to San Sebastian, Irún, Hendaye, Biarritz, Bayonne",
+          "or being sick to my stomach on the Travesera de Gracia in Barcelona",
+          "partly because in your orange shirt you look like a better happier St. Sebastian"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "books",
+    "label": "Books",
+    "items": []
+  },
+  {
+    "id": "essays",
+    "label": "Essays",
+    "items": []
+  },
+  {
+    "id": "movies",
+    "label": "Movies",
+    "items": [
+      {
+        "title": "Perfect Days",
+        "creator": "Wim Wenders",
+        "year": "2023"
+      }
+    ]
+  }
+]
