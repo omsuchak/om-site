@@ -81,9 +81,10 @@ function createCapBrimEdgeGeometry() {
 function createCapLogoGeometry() {
   const columns = 16;
   const rows = 12;
+  const radius = 0.194;
   const width = 0.14;
-  const height = 0.105;
-  const centerY = 0.105;
+  const height = 0.13;
+  const centerY = 0.095;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -94,8 +95,7 @@ function createCapLogoGeometry() {
     for (let column = 0; column <= columns; column++) {
       const u = column / columns;
       const x = (u - 0.5) * width;
-      const scaledY = y * 1.08;
-      const z = Math.sqrt(Math.max(0.19 ** 2 - x ** 2 - scaledY ** 2, 0)) + 0.003;
+      const z = Math.sqrt(Math.max(radius ** 2 - x ** 2 - y ** 2, 0));
       positions.push(x, y, z);
       uvs.push(u, 1 - v);
     }
