@@ -37,7 +37,7 @@ export function BardExperience() {
 
       {/* Both stay mounted so a composed poem and its settings survive mode switches. */}
       <div hidden={mode !== "listen"}>
-        <BardListeningRoom />
+        <BardListeningRoom active={mode === "listen"} />
       </div>
       <div hidden={mode !== "compose"}>
         <BardComposeStudio />
