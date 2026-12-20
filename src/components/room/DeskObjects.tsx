@@ -26,12 +26,66 @@ interface DeskObjectsProps {
 const CAT_ANIMATION_CYCLE = ["sleep", "idle", "act-cute"] as const;
 type CatAnimation = (typeof CAT_ANIMATION_CYCLE)[number];
 
+const CAT_HIT_PROXY_FACTORS: Record<
+  CatAnimation,
+  {
+    height: number;
+    width: number;
+    depth: number;
+    offsetX: number;
+    offsetY: number;
+    offsetZ: number;
+    portraitHeight?: number;
+    portraitDepth?: number;
+    portraitWidth?: number;
+    portraitOffsetX?: number;
+    portraitOffsetY?: number;
+  }
+> = {
+  sleep: {
+    height: 0.44,
+    width: 1.35,
+    depth: 0.58,
+    offsetX: -0.1,
+    offsetY: -0.04,
+    offsetZ: 0,
+    portraitHeight: 0.34,
+    portraitWidth: 2.1,
+    portraitOffsetX: -0.7,
+    portraitOffsetY: 0.06,
+  },
+  idle: {
+    height: 1,
+    width: 1.05,
+    depth: 0.45,
+    offsetX: -0.05,
+    offsetY: -0.06,
+    offsetZ: 0,
+    portraitHeight: 0.82,
+    portraitDepth: 0.8,
+    portraitOffsetX: 0,
+  },
+  "act-cute": {
+    height: 1.27,
+    width: 1.05,
+    depth: 0.35,
+    offsetX: -0.12,
+    offsetY: 0.2,
+    offsetZ: 0,
+    portraitHeight: 1.4,
+    portraitDepth: 0.85,
+    portraitOffsetX: 0,
+    portraitOffsetY: 0,
+  },
+};
+
 function DeskCat() {
   const { size } = useThree();
   const isPortrait = size.width / size.height < 0.75;
   const { scene, animations } = useGLTF("/models/cat.glb");
   const { actions, mixer } = useAnimations(animations, scene);
   const animationRef = useRef<CatAnimation>("sleep");
+  const [animation, setAnimation] = useState<CatAnimation>("sleep");
   const [hovered, setHovered] = useState(false);
 
   const model = useMemo(() => {
@@ -54,7 +108,33 @@ function DeskCat() {
       scale: 0.98 / Math.max(modelSize.x, modelSize.z),
     };
   }, [scene]);
-  const hitProxyHeight = model.height * 1.6;
+  const hitProxyFactors = CAT_HIT_PROXY_FACTORS[animation];
+  const hitProxyHeight =
+    model.height *
+    (isPortrait
+      ? (hitProxyFactors.portraitHeight ?? hitProxyFactors.height)
+      : hitProxyFactors.height);
+  const hitProxyWidth =
+    model.size.x *
+    (isPortrait
+      ? (hitProxyFactors.portraitWidth ?? hitProxyFactors.width)
+      : hitProxyFactors.width);
+  const hitProxyDepth =
+    model.size.z *
+    (isPortrait
+      ? (hitProxyFactors.portraitDepth ?? hitProxyFactors.depth)
+      : hitProxyFactors.depth);
+  const hitProxyOffsetX =
+    model.size.x *
+    (isPortrait
+      ? (hitProxyFactors.portraitOffsetX ?? hitProxyFactors.offsetX)
+      : hitProxyFactors.offsetX);
+  const hitProxyOffsetY =
+    model.height *
+    (isPortrait
+      ? (hitProxyFactors.portraitOffsetY ?? hitProxyFactors.offsetY)
+      : hitProxyFactors.offsetY);
+  const hitProxyOffsetZ = model.size.z * hitProxyFactors.offsetZ;
 
   useEffect(() => {
     const sleep = actions.sleep;
@@ -76,6 +156,7 @@ function DeskCat() {
     nextAction.reset().setLoop(THREE.LoopRepeat, Infinity).play();
     actions[current]?.crossFadeTo(nextAction, 0.4, false);
     animationRef.current = next;
+    setAnimation(next);
   };
 
   return (
@@ -90,7 +171,11 @@ function DeskCat() {
     >
       <primitive object={scene} position={model.offset} />
       <mesh
-        position={[0, hitProxyHeight / 2, 0]}
+        position={[
+          hitProxyOffsetX,
+          hitProxyOffsetY + hitProxyHeight / 2,
+          hitProxyOffsetZ,
+        ]}
         onPointerOver={(event) => {
           event.stopPropagation();
           setHovered(true);
@@ -103,7 +188,7 @@ function DeskCat() {
         }}
         onClick={cycleAnimation}
       >
-        <boxGeometry args={[model.size.x, hitProxyHeight, model.size.z]} />
+        <boxGeometry args={[hitProxyWidth, hitProxyHeight, hitProxyDepth]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       {hovered && (
