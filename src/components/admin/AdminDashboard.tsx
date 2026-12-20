@@ -368,7 +368,7 @@ export function AdminDashboard() {
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
-              Essays
+              Notebook
             </button>
             <button
               onClick={() => setTab("resume")}

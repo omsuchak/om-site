@@ -111,13 +111,8 @@ export function WorldWatchApp() {
           </div>
 
           <svg viewBox="0 0 900 420" className="my-3 w-full rounded-2xl bg-[#0b0e14]">
-            {/* Subtle lat/lon graticule */}
-            {[105, 210, 315].map((y) => (
-              <line key={y} x1="0" y1={y} x2="900" y2={y} stroke="rgba(255,220,170,0.06)" />
-            ))}
-            {[150, 300, 450, 600, 750].map((x) => (
-              <line key={x} x1={x} y1="0" x2={x} y2="420" stroke="rgba(255,220,170,0.06)" />
-            ))}
+            {/* World basemap: graticule, land, and country borders (Natural Earth 110m) */}
+            <image href="/images/world-map.svg" x="0" y="0" width="900" height="420" preserveAspectRatio="none" />
 
             {/* Camera pins */}
             {filtered.map((cam) => {

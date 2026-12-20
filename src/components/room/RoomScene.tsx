@@ -10,21 +10,56 @@ import { DeskObjects } from "./DeskObjects";
 
 const DEFAULT_CAM_POS = new THREE.Vector3(0, 2.05, 4.95);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0.72, -0.45);
+const MOBILE_CAM_POS = new THREE.Vector3(0, 3.05, 6.3);
+const MOBILE_TARGET = new THREE.Vector3(0.08, 0.5, -0.45);
+const DEFAULT_FOV = 38;
+const MOBILE_FOV = 38;
+// Narrowest aspect the portrait framing was composed for (360×820); narrower screens widen the FOV to keep the same horizontal view.
+const MOBILE_MIN_ASPECT = 360 / 820;
+const MOBILE_HALF_HFOV = Math.atan(Math.tan(THREE.MathUtils.degToRad(MOBILE_FOV / 2)) * MOBILE_MIN_ASPECT);
+
+// Desktop framing was composed at 16:10; squarer landscape windows widen the FOV to keep the same horizontal view.
+const DEFAULT_MIN_ASPECT = 16 / 10;
+const DEFAULT_HALF_HFOV = Math.atan(Math.tan(THREE.MathUtils.degToRad(DEFAULT_FOV / 2)) * DEFAULT_MIN_ASPECT);
+
+function landscapeFov(aspect: number) {
+  if (aspect >= DEFAULT_MIN_ASPECT) return DEFAULT_FOV;
+  return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(DEFAULT_HALF_HFOV) / aspect));
+}
+
+function portraitFov(aspect: number) {
+  if (aspect >= MOBILE_MIN_ASPECT) return MOBILE_FOV;
+  return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(MOBILE_HALF_HFOV) / aspect));
+}
 
 function RoomCameraRig() {
-  const { camera, pointer } = useThree();
+  const { camera, pointer, size } = useThree();
   const desiredPos = useRef(DEFAULT_CAM_POS.clone());
   const desiredTarget = useRef(DEFAULT_TARGET.clone());
 
   useFrame((_, delta) => {
+    const isPortrait = size.width / size.height < 0.75;
     const t = Math.min(1, delta * 3.0);
+    const basePosition = isPortrait ? MOBILE_CAM_POS : DEFAULT_CAM_POS;
+    const baseTarget = isPortrait ? MOBILE_TARGET : DEFAULT_TARGET;
+    const parallax = isPortrait ? 0 : 1;
+
     desiredPos.current.set(
-      DEFAULT_CAM_POS.x + pointer.x * 0.18,
-      DEFAULT_CAM_POS.y + pointer.y * 0.1,
-      DEFAULT_CAM_POS.z
+      basePosition.x + pointer.x * 0.18 * parallax,
+      basePosition.y + pointer.y * 0.1 * parallax,
+      basePosition.z
     );
+    desiredTarget.current.lerp(baseTarget, t);
     camera.position.lerp(desiredPos.current, t);
     camera.lookAt(desiredTarget.current);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      const aspect = size.width / size.height;
+      const fov = isPortrait ? portraitFov(aspect) : landscapeFov(aspect);
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+    }
   });
 
   return null;
@@ -106,6 +141,12 @@ export function RoomScene({
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
+          shadow-camera-left={-5}
+          shadow-camera-right={5}
+          shadow-camera-top={5}
+          shadow-camera-bottom={-3}
+          shadow-camera-near={0.1}
+          shadow-camera-far={14}
           shadow-bias={-0.0004}
         />
 

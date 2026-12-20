@@ -127,7 +127,7 @@ export function EssaysRoom({ essays }: EssaysRoomProps) {
     <div className="space-y-8">
       <div className="max-w-xl">
         <h1 className="font-serif text-3xl font-medium tracking-tight text-amber-50 sm:text-4xl">
-          Essays
+          Notebook
         </h1>
       </div>
 

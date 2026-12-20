@@ -10,7 +10,7 @@ const VOICE_LABELS: Record<BardPoem["voice"], string> = {
   orator: "Orator · Storyteller",
 };
 
-export function BardListeningRoom() {
+export function BardListeningRoom({ active = true }: { active?: boolean }) {
   const [selected, setSelected] = useState<BardPoem>(BARD_POEMS[0]);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -27,6 +27,10 @@ export function BardListeningRoom() {
   }, []);
 
   useEffect(() => () => stopPlayback(), [stopPlayback]);
+
+  useEffect(() => {
+    if (!active) stopPlayback();
+  }, [active, stopPlayback]);
 
   const speakFallback = useCallback((poem: BardPoem) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
@@ -60,14 +64,14 @@ export function BardListeningRoom() {
         audioRef.current = null;
         setPlaying(false);
       };
-      audio.onerror = () => {
+      // Only fall back to speech if this recording wasn't stopped on purpose (pause rejects a pending play()).
+      const fallBack = () => {
+        if (audioRef.current !== audio) return;
         audioRef.current = null;
         speakFallback(poem);
       };
-      audio.play().catch(() => {
-        audioRef.current = null;
-        speakFallback(poem);
-      });
+      audio.onerror = fallBack;
+      audio.play().catch(fallBack);
     },
     [playing, selected.id, speakFallback, stopPlayback]
   );

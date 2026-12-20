@@ -4,11 +4,11 @@ import { getAllEssays } from "@/lib/essays";
 import { EssaysRoom } from "@/components/rooms/EssaysRoom";
 
 export const metadata = {
-  title: "Essays — Om Suchak",
+  title: "Notebook — Om Suchak",
   description: "Long-form writing and notes by Om Suchak.",
 };
 
-export default function EssaysPage() {
+export default function NotebookPage() {
   const essays = getAllEssays();
 
   return (
@@ -33,7 +33,7 @@ export default function EssaysPage() {
             <span>Back to Om&apos;s room</span>
           </Link>
           <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-200/45">
-            omsuchak.com/essays
+            omsuchak.com/notebook
           </span>
         </div>
 
