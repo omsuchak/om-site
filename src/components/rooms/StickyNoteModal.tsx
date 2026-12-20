@@ -27,7 +27,7 @@ export function StickyNoteModal({ onClose }: StickyNoteModalProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    if (!name.trim() || !replyEmail.trim() || !message.trim()) return;
     setStatus("sending");
     setErrorText("");
 
@@ -39,9 +39,9 @@ export function StickyNoteModal({ onClose }: StickyNoteModalProps) {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          _subject: `Sticky note from ${name.trim() || "a visitor"} (omsuchak.com)`,
-          name: name.trim() || "Anonymous",
-          email: replyEmail.trim() || "Not provided",
+          _subject: `Sticky note from ${name.trim()} (omsuchak.com)`,
+          name: name.trim(),
+          email: replyEmail.trim(),
           message: message.trim(),
           _captcha: "false",
         }),
@@ -124,10 +124,11 @@ export function StickyNoteModal({ onClose }: StickyNoteModalProps) {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-amber-200/60">
-                  Name (optional)
+                  Name *
                 </label>
                 <input
                   type="text"
+                  required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your name"
@@ -136,10 +137,11 @@ export function StickyNoteModal({ onClose }: StickyNoteModalProps) {
               </div>
               <div>
                 <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-amber-200/60">
-                  Email (optional)
+                  Email *
                 </label>
                 <input
                   type="email"
+                  required
                   value={replyEmail}
                   onChange={(e) => setReplyEmail(e.target.value)}
                   placeholder="you@domain.com"
@@ -177,7 +179,12 @@ export function StickyNoteModal({ onClose }: StickyNoteModalProps) {
 
               <button
                 type="submit"
-                disabled={status === "sending" || !message.trim()}
+                disabled={
+                  status === "sending" ||
+                  !name.trim() ||
+                  !replyEmail.trim() ||
+                  !message.trim()
+                }
                 className="inline-flex items-center gap-2 rounded-full border border-amber-300/45 bg-amber-500/25 px-5 py-2 text-xs font-medium text-amber-50 transition hover:bg-amber-500/40 disabled:opacity-50"
               >
                 <Send className="h-3.5 w-3.5" />
