@@ -13,7 +13,7 @@ const DEFAULT_TARGET = new THREE.Vector3(0, 0.72, -0.45);
 const MOBILE_CAM_POS = new THREE.Vector3(0, 3.05, 6.3);
 const MOBILE_TARGET = new THREE.Vector3(0.08, 0.5, -0.45);
 const DEFAULT_FOV = 38;
-const MOBILE_FOV = 60;
+const MOBILE_FOV = 38;
 // Narrowest aspect the portrait framing was composed for (360×820); narrower screens widen the FOV to keep the same horizontal view.
 const MOBILE_MIN_ASPECT = 360 / 820;
 const MOBILE_HALF_HFOV = Math.atan(Math.tan(THREE.MathUtils.degToRad(MOBILE_FOV / 2)) * MOBILE_MIN_ASPECT);

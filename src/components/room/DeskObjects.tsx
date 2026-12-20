@@ -78,11 +78,12 @@ function DeskCat() {
   return (
     <group
       position={[
-        isPortrait ? -0.95 : -2.1,
+        isPortrait ? -0.25 : -2.5,
         0.018,
-        isPortrait ? -0.96 : -0.82,
+        isPortrait ? -0.96 : -0.65,
       ]}
-      scale={model.scale * (isPortrait ? 1 : 1.6)}
+      rotation={[0, isPortrait ? 0 : Math.PI / 4, 0]}
+      scale={model.scale * (isPortrait ? 1.7 : 1.4)}
       onPointerOver={(event) => {
         event.stopPropagation();
         setHovered(true);
