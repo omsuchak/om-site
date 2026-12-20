@@ -14,6 +14,14 @@ const MOBILE_CAM_POS = new THREE.Vector3(0, 3.05, 6.3);
 const MOBILE_TARGET = new THREE.Vector3(0.08, 0.5, -0.45);
 const DEFAULT_FOV = 38;
 const MOBILE_FOV = 38;
+// Narrowest aspect the portrait framing was composed for (360×820); narrower screens widen the FOV to keep the same horizontal view.
+const MOBILE_MIN_ASPECT = 360 / 820;
+const MOBILE_HALF_HFOV = Math.atan(Math.tan(THREE.MathUtils.degToRad(MOBILE_FOV / 2)) * MOBILE_MIN_ASPECT);
+
+function portraitFov(aspect: number) {
+  if (aspect >= MOBILE_MIN_ASPECT) return MOBILE_FOV;
+  return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(MOBILE_HALF_HFOV) / aspect));
+}
 
 function RoomCameraRig() {
   const { camera, pointer, size } = useThree();
@@ -36,8 +44,8 @@ function RoomCameraRig() {
     camera.position.lerp(desiredPos.current, t);
     camera.lookAt(desiredTarget.current);
     if (camera instanceof THREE.PerspectiveCamera) {
-      const fov = isPortrait ? MOBILE_FOV : DEFAULT_FOV;
-      if (camera.fov !== fov) {
+      const fov = isPortrait ? portraitFov(size.width / size.height) : DEFAULT_FOV;
+      if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();
       }
