@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
 import { SITE_PROFILE } from "@/content/site";
@@ -199,6 +199,8 @@ function MacBook({
  * Clicking opens Om's "I built a Segway as a kid" YouTube popup.
  */
 function ToyRobot({ onSelect }: { onSelect: () => void }) {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
   const [hovered, setHovered] = useState(false);
   const rootRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Group>(null);
@@ -214,10 +216,10 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
     const a = phaseRef.current;
 
     // Smooth oval loop strictly in the clear corridor between MacBook (x <= 0.82) and Mug/StickyNotes (x >= 1.90)
-    const cx = 1.4;
-    const cz = 0.22;
-    const rx = 0.17;
-    const rz = 0.3;
+    const cx = isPortrait ? 0.82 : 1.4;
+    const cz = isPortrait ? 0.82 : 0.22;
+    const rx = isPortrait ? 0.05 : 0.17;
+    const rz = isPortrait ? 0.1 : 0.3;
     const x = cx + Math.cos(a) * rx;
     const z = cz + Math.sin(a) * rz;
 
@@ -245,7 +247,11 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
   return (
     <group
       ref={rootRef}
-      position={[1.4, 0.018, 0.22]}
+      position={[
+        isPortrait ? 0.87 : 1.4,
+        0.018,
+        isPortrait ? 0.82 : 0.22,
+      ]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -377,6 +383,8 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
  * Tactile terracotta linen notebook with cream elastic band & brass fountain pen.
  */
 function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
   const [hovered, setHovered] = useState(false);
   const groupRef = useRef<THREE.Group>(null);
   const pageTex = useMemo(() => createPageBlockTexture(), []);
@@ -394,7 +402,8 @@ function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
   return (
     <group
       ref={groupRef}
-      position={[-1.78, 0.018, 0.36]}
+      position={[isPortrait ? -0.35 : -1.78, 0.018, isPortrait ? 1.05 : 0.36]}
+      scale={isPortrait ? [1, 1, 0.82] : [1, 1, 1]}
       rotation={[0, 0.14, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -469,6 +478,8 @@ function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
  * hollow glazed interior, and unglazed clay foot ring holding clickable X & LinkedIn pens.
  */
 function BrandedPenCup() {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
   const [hoveredPen, setHoveredPen] = useState<"x" | "linkedin" | null>(null);
 
   const xLogo = useMemo(() => createPenBarrelLogoTexture("x"), []);
@@ -539,7 +550,14 @@ function BrandedPenCup() {
   }, []);
 
   return (
-    <group position={[2.18, 0.018, -0.46]} rotation={[0, -0.25, 0]}>
+    <group
+      position={[
+        isPortrait ? 0.85 : 2.18,
+        0.018,
+        isPortrait ? -0.9 : -0.46,
+      ]}
+      rotation={[0, -0.25, 0]}
+    >
       {/* Unglazed speckled stoneware foot ring */}
       <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.162, 0.155, 0.04, 36]} />
@@ -818,8 +836,11 @@ function ProjectBookStack({
   onOpenBard: () => void;
   onOpenWorldwatch: () => void;
 }) {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
+
   return (
-    <group>
+    <group position={[isPortrait ? 0.6 : 0, 0, 0]}>
       <HardcoverBook
         label=""
         subtitle=""
@@ -892,11 +913,17 @@ function ProjectBookStack({
  * Cheerful canary-yellow sticky note pad on the desk — clicks to leave Om a note.
  */
 function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
   const [hovered, setHovered] = useState(false);
   const padRef = useRef<THREE.Group>(null);
   const noteTexture = useMemo(() => createStickyNoteTexture(), []);
+  const sheetCount = 20;
+  const sheetStep = 0.0045;
+  const sheetThickness = 0.0035;
+  const topSheetY = 0.004 + sheetCount * sheetStep;
   const sheetGeometry = useMemo(() => {
-    const segments = 16;
+    const segments = 24;
     const halfSize = 0.228;
     const positions: number[] = [];
     const uvs: number[] = [];
@@ -905,17 +932,17 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
     for (let row = 0; row <= segments; row++) {
       const v = row / segments;
       const z = -halfSize + v * halfSize * 2;
-      const curlZ = THREE.MathUtils.clamp((z - 0.115) / 0.113, 0, 1);
+      const curlZ = THREE.MathUtils.clamp((z - 0.08) / 0.148, 0, 1);
       for (let column = 0; column <= segments; column++) {
         const u = column / segments;
         const x = -halfSize + u * halfSize * 2;
-        const curlX = THREE.MathUtils.clamp((x - 0.115) / 0.113, 0, 1);
+        const curlX = THREE.MathUtils.clamp((x - 0.08) / 0.148, 0, 1);
         const curl = curlX * curlZ;
         const softenedCurl = curl * curl * (3 - 2 * curl);
         positions.push(
-          x - softenedCurl * 0.026,
-          0.049 + softenedCurl * 0.036,
-          z - softenedCurl * 0.026
+          x - softenedCurl * 0.04,
+          topSheetY + softenedCurl * 0.055,
+          z - softenedCurl * 0.04
         );
         uvs.push(u, v);
       }
@@ -935,7 +962,7 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
     geometry.setIndex(indices);
     geometry.computeVertexNormals();
     return geometry;
-  }, []);
+  }, [topSheetY]);
 
   useFrame((_, delta) => {
     if (!padRef.current) return;
@@ -947,7 +974,11 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
   return (
     <group
       ref={padRef}
-      position={[2.24, 0.018, 0.54]}
+      position={[
+        isPortrait ? 0.5 : 2.24,
+        0.018,
+        isPortrait ? 1.22 : 0.54,
+      ]}
       rotation={[0, -0.18, 0]}
       onPointerOver={(e) => {
         e.stopPropagation();
@@ -966,17 +997,29 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
     >
       <mesh position={[0, 0.002, 0]} castShadow receiveShadow>
         <boxGeometry args={[0.46, 0.004, 0.46]} />
-        <meshStandardMaterial color="#d6b239" roughness={0.94} />
+        <meshStandardMaterial color="#c5a43c" roughness={0.94} />
       </mesh>
-      {Array.from({ length: 18 }, (_, i) => (
-        <mesh key={i} position={[0, 0.005 + i * 0.0025, 0]} castShadow receiveShadow>
-          <boxGeometry args={[0.456, 0.0025, 0.456]} />
-          <meshStandardMaterial
-            color={i % 3 === 0 ? "#f4d153" : "#f7d957"}
-            roughness={0.94}
-          />
-        </mesh>
-      ))}
+      {Array.from({ length: sheetCount }, (_, i) => {
+        const edgeOffset = i % 2 === 0 ? -0.0025 : 0.0025;
+        return (
+          <mesh
+            key={i}
+            position={[
+              edgeOffset,
+              0.004 + i * sheetStep + sheetThickness / 2,
+              -edgeOffset,
+            ]}
+            castShadow
+            receiveShadow
+          >
+            <boxGeometry args={[0.456, sheetThickness, 0.456]} />
+            <meshStandardMaterial
+              color={i % 2 === 0 ? "#e8ca53" : "#f0d45f"}
+              roughness={0.94}
+            />
+          </mesh>
+        );
+      })}
       <mesh geometry={sheetGeometry} castShadow receiveShadow>
         <meshStandardMaterial
           map={noteTexture}

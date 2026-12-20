@@ -10,10 +10,10 @@ import { DeskObjects } from "./DeskObjects";
 
 const DEFAULT_CAM_POS = new THREE.Vector3(0, 2.05, 4.95);
 const DEFAULT_TARGET = new THREE.Vector3(0, 0.72, -0.45);
-const MOBILE_CAM_POS = new THREE.Vector3(0, 2.4, 8);
-const MOBILE_TARGET = new THREE.Vector3(0.08, 0.82, -0.45);
+const MOBILE_CAM_POS = new THREE.Vector3(0, 3.05, 6.3);
+const MOBILE_TARGET = new THREE.Vector3(0.08, 0.5, -0.45);
 const DEFAULT_FOV = 38;
-const MOBILE_FOV = 70;
+const MOBILE_FOV = 38;
 
 function RoomCameraRig() {
   const { camera, pointer, size } = useThree();

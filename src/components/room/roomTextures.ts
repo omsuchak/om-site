@@ -571,34 +571,26 @@ export function createStickyNoteTexture(): THREE.CanvasTexture {
   canvas.height = 1024;
   const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = "#f6d653";
+  ctx.fillStyle = "#fff0a6";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "rgba(255, 248, 196, 0.16)";
-  for (let y = 0; y < canvas.height; y += 8) {
-    ctx.fillRect(0, y, canvas.width, 1);
+  ctx.fillStyle = "rgba(255, 255, 235, 0.18)";
+  for (let y = 0; y < canvas.height; y += 10) {
+    ctx.fillRect(0, y, canvas.width, 2);
   }
 
   ctx.save();
-  ctx.translate(245, 294);
-  ctx.rotate(-0.08);
-  ctx.globalAlpha = 0.38;
-  ctx.fillStyle = "#806b35";
-  ctx.font = 'italic 104px "Comic Sans MS", "Segoe Print", cursive';
+  ctx.translate(160, 290);
+  ctx.rotate(-0.055);
+  ctx.fillStyle = "#173b67";
+  ctx.font = 'italic 178px "Comic Sans MS", "Segoe Print", cursive';
   ctx.fillText("notes", 0, 0);
   ctx.restore();
 
   ctx.save();
-  ctx.strokeStyle = "rgba(112, 93, 48, 0.22)";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(230, 390);
-  ctx.bezierCurveTo(390, 365, 490, 408, 655, 382);
-  ctx.moveTo(240, 458);
-  ctx.bezierCurveTo(390, 438, 486, 470, 650, 446);
-  ctx.moveTo(244, 526);
-  ctx.bezierCurveTo(375, 508, 475, 548, 610, 520);
-  ctx.stroke();
+  ctx.fillStyle = "#1d416b";
+  ctx.font = 'italic 128px "Comic Sans MS", "Segoe Print", cursive';
+  ctx.fillText("ideas", 200, 455);
+  ctx.fillText("to do", 245, 610);
   ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);

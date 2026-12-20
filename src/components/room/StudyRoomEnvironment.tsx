@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { Html, RoundedBox, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { useFittedGLB } from "./RoomModel";
@@ -16,30 +16,27 @@ import {
 /**
  * True-to-size midnight-green Philadelphia Eagles cap with the official Eagles logo.
  */
-function createCapBrimGeometry() {
+function createCapBrimGeometry(underside = false) {
   const rows = 16;
   const columns = 24;
-  const layerSize = (rows + 1) * (columns + 1);
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
 
-  for (let layer = 0; layer < 2; layer++) {
-    for (let row = 0; row <= rows; row++) {
-      const t = row / rows;
-      const halfWidth = 0.15 + t * 0.035;
-      for (let column = 0; column <= columns; column++) {
-        const u = column / columns;
-        const x = (u * 2 - 1) * halfWidth;
-        const y =
-          0.014 +
-          t * 0.01 +
-          Math.pow(x / halfWidth, 2) * t * 0.045 -
-          layer * 0.012;
-        const z = 0.045 + t * 0.34;
-        positions.push(x, y, z);
-        uvs.push(u, t);
-      }
+  for (let row = 0; row <= rows; row++) {
+    const t = row / rows;
+    const halfWidth = 0.15 + t * 0.035;
+    for (let column = 0; column <= columns; column++) {
+      const u = column / columns;
+      const x = (u * 2 - 1) * halfWidth;
+      const y =
+        0.014 -
+        t * 0.018 -
+        Math.pow(x / halfWidth, 2) * t * 0.018 -
+        (underside ? 0.009 : 0);
+      const z = 0.045 + t * 0.34;
+      positions.push(x, y, z);
+      uvs.push(u, t);
     }
   }
 
@@ -49,36 +46,12 @@ function createCapBrimGeometry() {
       const b = a + columns + 1;
       const c = a + 1;
       const d = b + 1;
-      indices.push(a, b, d, a, d, c);
-      const bottomOffset = layerSize;
-      indices.push(
-        bottomOffset + a,
-        bottomOffset + d,
-        bottomOffset + b,
-        bottomOffset + a,
-        bottomOffset + c,
-        bottomOffset + d
-      );
+      if (underside) {
+        indices.push(a, d, b, a, c, d);
+      } else {
+        indices.push(a, b, d, a, d, c);
+      }
     }
-  }
-
-  const addEdge = (topA: number, topB: number, bottomA: number, bottomB: number) => {
-    indices.push(topA, bottomA, topB, topB, bottomA, bottomB);
-  };
-  const lastRow = rows * (columns + 1);
-  for (let column = 0; column < columns; column++) {
-    addEdge(column, column + 1, layerSize + column, layerSize + column + 1);
-    const frontA = lastRow + column;
-    const frontB = frontA + 1;
-    addEdge(frontA, frontB, layerSize + frontA, layerSize + frontB);
-  }
-  for (let row = 0; row < rows; row++) {
-    const leftA = row * (columns + 1);
-    const leftB = leftA + columns + 1;
-    addEdge(leftA, leftB, layerSize + leftA, layerSize + leftB);
-    const rightA = leftA + columns;
-    const rightB = leftB + columns;
-    addEdge(rightA, rightB, layerSize + rightA, layerSize + rightB);
   }
 
   const geometry = new THREE.BufferGeometry();
@@ -93,7 +66,7 @@ function createCapBrimEdgeGeometry() {
   const halfWidth = 0.185;
   const points = Array.from({ length: 25 }, (_, i) => {
     const x = (i / 24) * halfWidth * 2 - halfWidth;
-    const y = 0.024 + Math.pow(x / halfWidth, 2) * 0.045;
+    const y = -0.004 - Math.pow(x / halfWidth, 2) * 0.018;
     return new THREE.Vector3(x, y, 0.385);
   });
   return new THREE.TubeGeometry(
@@ -110,7 +83,7 @@ function createCapLogoGeometry() {
   const rows = 12;
   const width = 0.14;
   const height = 0.105;
-  const centerY = 0.085;
+  const centerY = 0.105;
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
@@ -121,7 +94,7 @@ function createCapLogoGeometry() {
     for (let column = 0; column <= columns; column++) {
       const u = column / columns;
       const x = (u - 0.5) * width;
-      const scaledY = y * 0.82;
+      const scaledY = y * 1.08;
       const z = Math.sqrt(Math.max(0.19 ** 2 - x ** 2 - scaledY ** 2, 0)) + 0.003;
       positions.push(x, y, z);
       uvs.push(u, 1 - v);
@@ -187,11 +160,12 @@ function EaglesCap({ position }: { position: [number, number, number] }) {
     []
   );
   const brimGeometry = useMemo(() => createCapBrimGeometry(), []);
+  const underbrimGeometry = useMemo(() => createCapBrimGeometry(true), []);
   const brimEdgeGeometry = useMemo(() => createCapBrimEdgeGeometry(), []);
 
   return (
     <group position={position} rotation={[0, -0.38, 0]} scale={1.48}>
-      <group scale={[1, 0.82, 1]}>
+      <group scale={[1, 1.08, 1]}>
         {capPanels.map((geometry, i) => (
           <mesh key={i} geometry={geometry} castShadow receiveShadow>
             <meshStandardMaterial
@@ -229,6 +203,18 @@ function EaglesCap({ position }: { position: [number, number, number] }) {
         <meshStandardMaterial color="#073b35" roughness={0.85} />
       </mesh>
 
+      <mesh position={[0, 0.005, 0]}>
+        <cylinderGeometry args={[0.164, 0.164, 0.008, 48]} />
+        <meshStandardMaterial color="#263633" roughness={0.94} />
+      </mesh>
+
+      <mesh geometry={underbrimGeometry} receiveShadow>
+        <meshStandardMaterial
+          color="#343d3a"
+          roughness={0.92}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
       <mesh geometry={brimGeometry} castShadow receiveShadow>
         <meshStandardMaterial color="#0b6055" roughness={0.84} />
       </mesh>
@@ -463,6 +449,8 @@ export function StudyRoomEnvironment({
 }: {
   onOpenPoem: () => void;
 }) {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
   const walnut = useMemo(() => createOiledWalnutTextures(), []);
   const limewash = useMemo(() => createLimewashWallTextures(), []);
   const leather = useMemo(() => createLeatherMatTexture(), []);
@@ -590,11 +578,14 @@ export function StudyRoomEnvironment({
         ))}
 
         {/* Clickable framed "Nightclub" poem by Billy Collins */}
-        <ShelfPoemFrame position={[0.14, 0.045, -0.09]} onSelect={onOpenPoem} />
-        <ShelfVase position={[-0.28, 0.045, -0.03]} />
+        <ShelfPoemFrame
+          position={[isPortrait ? 0.28 : 0.14, 0.045, -0.09]}
+          onSelect={onOpenPoem}
+        />
+        <ShelfVase position={[isPortrait ? -1.25 : -0.28, 0.045, -0.03]} />
 
         {/* True-to-size midnight-green Philadelphia Eagles cap with official logo */}
-        <EaglesCap position={[0.92, 0.045, 0.02]} />
+        <EaglesCap position={[isPortrait ? 0.84 : 0.92, 0.045, 0.02]} />
 
         {/* Terracotta plant & glowing amber candle */}
         <ShelfPlant position={[1.64, 0.045, -0.02]} />
