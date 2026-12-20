@@ -127,7 +127,7 @@ export function EssaysRoom({ essays }: EssaysRoomProps) {
     <div className="space-y-8">
       <div className="max-w-xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-400/90">
-          Room 101 · The Reading Lounge
+          Room 201 · The Reading Lounge
         </p>
         <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-amber-50 sm:text-4xl">
           Essays & Notes

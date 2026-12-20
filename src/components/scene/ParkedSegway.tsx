@@ -36,9 +36,9 @@ export function ParkedSegway({ onSelect, disabled }: ParkedSegwayProps) {
 
   return (
     <group
-      position={[3.65, 0, 2.85]}
-      rotation={[0, -0.52, 0]}
-      scale={1.18}
+      position={[4.95, 0, 3.35]}
+      rotation={[0, -0.58, 0]}
+      scale={1.25}
       onPointerOver={(e) => {
         if (disabled) return;
         e.stopPropagation();

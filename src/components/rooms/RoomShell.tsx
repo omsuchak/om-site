@@ -66,7 +66,7 @@ export function RoomShell({ room, onClose, onSelectRoom, children }: RoomShellPr
               className="group inline-flex items-center gap-1.5 rounded-full border border-amber-200/15 bg-amber-950/40 px-3 py-1.5 text-xs text-amber-100/80 transition hover:border-amber-300/40 hover:bg-amber-900/50 hover:text-amber-50"
             >
               <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-              <span>Waterfront</span>
+              <span>Outside</span>
             </button>
             <span className="hidden h-3.5 w-px bg-amber-200/15 sm:inline-block" />
             <div className="hidden items-center gap-2 text-xs sm:flex">

@@ -31,7 +31,7 @@ export function AboutRoom({ onOpenSegway }: AboutRoomProps) {
       {/* Header */}
       <div className="max-w-2xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-amber-400/90">
-          Room 102 · The Bar
+          Room 202 · The Bar
         </p>
         <h1 className="mt-2 font-serif text-3xl font-medium tracking-tight text-amber-50 sm:text-4xl">
           {SITE_PROFILE.name}

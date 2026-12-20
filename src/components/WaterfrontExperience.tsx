@@ -21,7 +21,7 @@ const CityScene = dynamic(
         <div className="flex flex-col items-center gap-3">
           <div className="h-2.5 w-2.5 animate-pulse rounded-full bg-amber-400/90 shadow-[0_0_20px_#ffaa3d]" />
           <span className="font-mono text-[11px] uppercase tracking-[0.26em] text-amber-100/50">
-            By the water
+            Entering the city
           </span>
         </div>
       </div>
@@ -75,7 +75,7 @@ export function WaterfrontExperience({ essays }: WaterfrontExperienceProps) {
               {SITE_PROFILE.name}
             </div>
             <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-300/55">
-              {SITE_PROFILE.location} · Waterfront
+              {SITE_PROFILE.location}
             </div>
           </div>
         </button>
@@ -130,7 +130,7 @@ export function WaterfrontExperience({ essays }: WaterfrontExperienceProps) {
                 onClick={handleOpenSegway}
                 className="text-amber-300/90 transition hover:text-amber-200"
               >
-                or the Segway by the water
+                or the Segway outside
               </button>
             </div>
           </motion.div>

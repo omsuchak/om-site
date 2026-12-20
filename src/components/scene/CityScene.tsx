@@ -5,9 +5,8 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { ROOMS, RoomId } from "@/content/site";
-import { MoonSky } from "./MoonSky";
-import { WaterfrontWater } from "./WaterfrontWater";
-import { WaterfrontBuilding } from "./WaterfrontBuilding";
+import { NightCityBackdrop } from "./NightCityBackdrop";
+import { CityBuilding } from "./CityBuilding";
 import { ParkedSegway } from "./ParkedSegway";
 
 interface CameraRigProps {
@@ -15,12 +14,12 @@ interface CameraRigProps {
   segwayOpen: boolean;
 }
 
-const DEFAULT_CAM_POS = new THREE.Vector3(0, 4.9, 22.8);
-const DEFAULT_LOOK_AT = new THREE.Vector3(0, 3.2, 0);
+const DEFAULT_CAM_POS = new THREE.Vector3(0, 6.6, 25.8);
+const DEFAULT_LOOK_AT = new THREE.Vector3(0, 7.2, 0);
 
 function CameraRig({ activeRoom, segwayOpen }: CameraRigProps) {
   const { camera, pointer } = useThree();
-  const currentLookAt = useRef(new THREE.Vector3(0, 3.85, 0));
+  const currentLookAt = useRef(new THREE.Vector3(0, 7.2, 0));
   const targetPos = useRef(new THREE.Vector3());
   const targetLook = useRef(new THREE.Vector3());
 
@@ -34,13 +33,13 @@ function CameraRig({ activeRoom, segwayOpen }: CameraRigProps) {
         targetLook.current.set(...room.windowPos);
       }
     } else if (segwayOpen) {
-      targetPos.current.set(3.2, 1.85, 6.2);
-      targetLook.current.set(3.65, 0.85, 2.85);
+      targetPos.current.set(4.5, 2.0, 7.6);
+      targetLook.current.set(4.95, 0.9, 3.35);
     } else {
-      // Calm, composed Perfect Days framing with subtle, unhurried mouse parallax
+      // Calm, composed architectural framing with subtle parallax
       targetPos.current.set(
-        DEFAULT_CAM_POS.x + pointer.x * 0.65,
-        DEFAULT_CAM_POS.y + pointer.y * 0.35,
+        DEFAULT_CAM_POS.x + pointer.x * 0.75,
+        DEFAULT_CAM_POS.y + pointer.y * 0.4,
         DEFAULT_CAM_POS.z
       );
       targetLook.current.copy(DEFAULT_LOOK_AT);
@@ -68,39 +67,37 @@ export function CityScene({
   onSelectSegway,
 }: CitySceneProps) {
   return (
-    <div className="fixed inset-0 z-0 h-screen w-screen bg-[#04060d]">
+    <div className="fixed inset-0 z-0 h-screen w-screen bg-[#020308]">
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [0, 4.9, 22.8], fov: 42, near: 0.1, far: 140 }}
+        camera={{ position: [0, 6.6, 25.8], fov: 42, near: 0.1, far: 160 }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.08,
+          toneMappingExposure: 1.05,
         }}
       >
-        <color attach="background" args={["#050914"]} />
-        <fog attach="fog" args={["#060b18", 22, 54]} />
+        <color attach="background" args={["#020308"]} />
+        <fog attach="fog" args={["#03050c", 26, 62]} />
 
-        {/* Calm cool moonlight + soft ambient fill */}
-        <ambientLight intensity={0.42} color="#8ba6d9" />
-        <hemisphereLight args={["#9ab8eb", "#1a1412", 0.5]} />
+        {/* Deep nocturnal lighting — dark sky fill + subtle architectural rim light */}
+        <ambientLight intensity={0.28} color="#6b82b3" />
+        <hemisphereLight args={["#6a80b0", "#140e0c", 0.35]} />
         <directionalLight
-          position={[11, 16, 10]}
-          intensity={1.25}
-          color="#dce8ff"
+          position={[12, 20, 14]}
+          intensity={0.95}
+          color="#c8d8f8"
           castShadow
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
         />
-        {/* Subtle warm waterfront bounce */}
-        <directionalLight position={[-6, 3, 9]} intensity={0.3} color="#ffad60" />
+        <directionalLight position={[-10, 6, 12]} intensity={0.24} color="#ffaa55" />
 
         <Suspense fallback={null}>
-          <MoonSky />
-          <WaterfrontWater />
-          <WaterfrontBuilding activeRoom={activeRoom} onSelectRoom={onSelectRoom} />
+          <NightCityBackdrop />
+          <CityBuilding activeRoom={activeRoom} onSelectRoom={onSelectRoom} />
           <ParkedSegway onSelect={onSelectSegway} disabled={Boolean(activeRoom)} />
           <CameraRig activeRoom={activeRoom} segwayOpen={segwayOpen} />
 
@@ -108,10 +105,10 @@ export function CityScene({
             <Bloom
               mipmapBlur
               luminanceThreshold={0.95}
-              intensity={0.62}
-              radius={0.65}
+              intensity={0.58}
+              radius={0.62}
             />
-            <Vignette eskil={false} offset={0.22} darkness={0.48} />
+            <Vignette eskil={false} offset={0.22} darkness={0.55} />
           </EffectComposer>
         </Suspense>
       </Canvas>

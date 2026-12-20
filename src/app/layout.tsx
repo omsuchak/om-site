@@ -21,9 +21,9 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Om Suchak — Waterfront",
+  title: "Om Suchak",
   description:
-    "Projects, essays, and late-night rooms by the water. AI systems, scientific tools, and occasional strange hardware.",
+    "Projects, essays, and late-night rooms. AI systems, scientific tools, and occasional strange hardware.",
 };
 
 export default function RootLayout({
