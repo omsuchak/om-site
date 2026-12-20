@@ -33,7 +33,7 @@ const ITEMS = [
     id: "welcome",
     filename: "welcome.mp3",
     voice: "orator",
-    text: "Welcome to Om's room. Look around, or write a note to Om on the sticky notes.",
+    text: "Welcome to Ohm's desk — yes, pronounced Ohm, like yoga. Look around, or leave Ohm a note on the sticky notes.",
   },
 ];
 

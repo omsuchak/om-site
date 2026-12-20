@@ -1,5 +1,5 @@
 {
-  "totalCreditsUsed": 77,
+  "totalCreditsUsed": 186,
   "entries": {
     "18441a007652c0da009b17ada363cace0b2183081062327831c7aca3af0eb7e0": {
       "filename": "welcome.mp3",
@@ -9,6 +9,15 @@
       "chars": 77,
       "credits": 77,
       "generatedAt": "2026-12-20T00:50:02.986Z"
+    },
+    "370cd7cb444729f7a9a7e2fe69b7f9a6ce00fd7417c01eba997675cd308d4bb5": {
+      "filename": "welcome.mp3",
+      "voice": "orator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "modelId": "eleven_multilingual_v2",
+      "chars": 109,
+      "credits": 109,
+      "generatedAt": "2026-12-20T01:04:42.096Z"
     }
   }
 }

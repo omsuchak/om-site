@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
+import { PoemModal } from "./rooms/PoemModal";
 import { SegwayModal } from "./rooms/SegwayModal";
 import { StickyNoteModal } from "./rooms/StickyNoteModal";
 
 const WELCOME_SPEECH =
-  "Welcome to Om's room. Look around, or write a note to Om on the sticky notes.";
+  "Welcome to Om's desk — yes, pronounced Ohm, like yoga. Look around, or leave Om a note on the sticky notes.";
 
 const RoomScene = dynamic(
   () => import("./room/RoomScene").then((m) => m.RoomScene),
@@ -32,6 +33,7 @@ export function OmRoomExperience() {
   const router = useRouter();
   const [segwayOpen, setSegwayOpen] = useState(false);
   const [stickyOpen, setStickyOpen] = useState(false);
+  const [poemOpen, setPoemOpen] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showSubtitle, setShowSubtitle] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -120,13 +122,20 @@ export function OmRoomExperience() {
         onToggleSpeaker={handleToggleSpeaker}
         onOpenStickyNote={() => {
           setSegwayOpen(false);
+          setPoemOpen(false);
           setStickyOpen(true);
+        }}
+        onOpenPoem={() => {
+          setSegwayOpen(false);
+          setStickyOpen(false);
+          setPoemOpen(true);
         }}
         onOpenEssays={() => router.push("/essays")}
         onOpenBard={() => router.push("/bard")}
         onOpenWorldwatch={() => router.push("/worldwatch")}
         onOpenSegway={() => {
           setStickyOpen(false);
+          setPoemOpen(false);
           setSegwayOpen(true);
         }}
       />
@@ -166,6 +175,11 @@ export function OmRoomExperience() {
       {/* Sticky Note Popup when clicking the sticky note pad on the desk */}
       <AnimatePresence>
         {stickyOpen && <StickyNoteModal onClose={() => setStickyOpen(false)} />}
+      </AnimatePresence>
+
+      {/* Framed "Nightclub" Poem Popup when clicking the shelf frame */}
+      <AnimatePresence>
+        {poemOpen && <PoemModal onClose={() => setPoemOpen(false)} />}
       </AnimatePresence>
     </main>
   );

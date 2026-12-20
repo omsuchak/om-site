@@ -34,6 +34,7 @@ interface RoomSceneProps {
   isSpeaking: boolean;
   onToggleSpeaker: () => void;
   onOpenStickyNote: () => void;
+  onOpenPoem: () => void;
   onOpenEssays: () => void;
   onOpenBard: () => void;
   onOpenWorldwatch: () => void;
@@ -44,6 +45,7 @@ export function RoomScene({
   isSpeaking,
   onToggleSpeaker,
   onOpenStickyNote,
+  onOpenPoem,
   onOpenEssays,
   onOpenBard,
   onOpenWorldwatch,
@@ -118,7 +120,7 @@ export function RoomScene({
         <pointLight position={[0.4, 2.0, 3.4]} color="#fff0dc" intensity={1.8} distance={9} decay={1.9} />
 
         <Suspense fallback={null}>
-          <StudyRoomEnvironment />
+          <StudyRoomEnvironment onOpenPoem={onOpenPoem} />
           <DeskObjects
             isSpeaking={isSpeaking}
             onToggleSpeaker={onToggleSpeaker}

@@ -1,62 +1,62 @@
 "use client";
 
-import { useMemo } from "react";
-import { RoundedBox } from "@react-three/drei";
+import { useMemo, useState } from "react";
+import { Html, RoundedBox, useTexture } from "@react-three/drei";
 import {
-  createEaglesEmblemTexture,
-  createFramedPhotoTexture,
+  createFramedPoemTexture,
   createLeatherMatTexture,
   createLimewashWallTextures,
   createOiledWalnutTextures,
+  createSmallWindowCityTexture,
 } from "./roomTextures";
 
 /**
- * Midnight-green Philadelphia Eagles baseball cap sitting on the floating shelf.
+ * True-to-size midnight-green Philadelphia Eagles cap with the official Eagles logo.
  */
 function EaglesCap({ position }: { position: [number, number, number] }) {
-  const emblemTex = useMemo(() => createEaglesEmblemTexture(), []);
+  const logoTex = useTexture("/images/eagles-logo.png");
 
   return (
-    <group position={position} rotation={[0, -0.32, 0]}>
-      {/* Structured midnight-green crown dome */}
-      <mesh position={[0, 0.02, 0]} scale={[1.0, 0.78, 1.06]} castShadow receiveShadow>
-        <sphereGeometry args={[0.19, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.54]} />
-        <meshStandardMaterial color="#004c54" roughness={0.78} />
+    <group position={position} rotation={[0, -0.28, 0]} scale={1.48}>
+      {/* Structured midnight-green 6-panel crown */}
+      <mesh position={[0, 0.015, 0]} scale={[1.0, 0.78, 1.06]} castShadow receiveShadow>
+        <sphereGeometry args={[0.19, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.54]} />
+        <meshStandardMaterial color="#004c54" roughness={0.82} />
       </mesh>
 
-      {/* Subtle panel seam ribs */}
+      {/* Panel seam ribs */}
       {[0, Math.PI / 3, (2 * Math.PI) / 3].map((ang, i) => (
-        <mesh key={i} position={[0, 0.025, 0]} rotation={[0, ang, 0]} scale={[1.005, 0.785, 1.065]}>
-          <torusGeometry args={[0.19, 0.003, 8, 32, Math.PI]} />
-          <meshStandardMaterial color="#003940" roughness={0.85} />
+        <mesh key={i} position={[0, 0.02, 0]} rotation={[0, ang, 0]} scale={[1.005, 0.785, 1.065]}>
+          <torusGeometry args={[0.19, 0.0028, 8, 32, Math.PI]} />
+          <meshStandardMaterial color="#00363c" roughness={0.88} />
         </mesh>
       ))}
 
-      {/* Top crown button (squatchee) */}
-      <mesh position={[0, 0.172, 0]} castShadow>
+      {/* Crown top button */}
+      <mesh position={[0, 0.168, 0]} castShadow>
         <cylinderGeometry args={[0.018, 0.018, 0.012, 16]} />
         <meshStandardMaterial color="#a5acaf" roughness={0.45} metalness={0.3} />
       </mesh>
 
-      {/* Curved black-underside midnight-green brim / visor */}
+      {/* Curved midnight-green brim / visor */}
       <mesh
-        position={[0, 0.024, 0.21]}
+        position={[0, 0.02, 0.215]}
         rotation={[0.08, 0, 0]}
-        scale={[1.08, 0.14, 1.15]}
+        scale={[1.08, 0.13, 1.15]}
         castShadow
         receiveShadow
       >
-        <cylinderGeometry args={[0.165, 0.17, 0.08, 28, 1, false, -Math.PI * 0.55, Math.PI * 1.1]} />
-        <meshStandardMaterial color="#003c43" roughness={0.76} />
+        <cylinderGeometry args={[0.165, 0.17, 0.08, 32, 1, false, -Math.PI * 0.55, Math.PI * 1.1]} />
+        <meshStandardMaterial color="#003c43" roughness={0.78} />
       </mesh>
 
-      {/* Silver-white Eagles wing emblem on the front crown */}
-      <mesh position={[0, 0.095, 0.195]} rotation={[-0.28, 0, 0]}>
-        <planeGeometry args={[0.145, 0.12]} />
+      {/* Official Philadelphia Eagles logo on the front crown */}
+      <mesh position={[0, 0.095, 0.196]} rotation={[-0.28, 0, 0]}>
+        <planeGeometry args={[0.14, 0.14]} />
         <meshStandardMaterial
-          map={emblemTex}
+          map={logoTex}
           transparent
-          roughness={0.4}
+          roughness={0.38}
           alphaTest={0.05}
         />
       </mesh>
@@ -65,39 +65,84 @@ function EaglesCap({ position }: { position: [number, number, number] }) {
 }
 
 /**
- * Brushed-brass & walnut leaning photo frame on the floating shelf.
- * Ready to swap in any photo from Om.
+ * Clickable brushed-brass & walnut framed poem ("Nightclub" by Billy Collins).
  */
-function ShelfPhotoFrame({ position }: { position: [number, number, number] }) {
-  const photoTex = useMemo(() => createFramedPhotoTexture(), []);
+function ShelfPoemFrame({
+  position,
+  onSelect,
+}: {
+  position: [number, number, number];
+  onSelect: () => void;
+}) {
+  const poemTex = useMemo(() => createFramedPoemTexture(), []);
+  const [hovered, setHovered] = useState(false);
 
   return (
-    <group position={position} rotation={[-0.12, -0.08, 0]}>
-      {/* Slim brushed dark-walnut & brass frame */}
-      <RoundedBox args={[0.42, 0.52, 0.026]} radius={0.008} smoothness={3} position={[0, 0.26, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#2b211a" roughness={0.42} metalness={0.25} />
+    <group
+      position={position}
+      rotation={[-0.1, -0.06, 0]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+    >
+      <RoundedBox
+        args={[0.46, 0.58, 0.028]}
+        radius={0.008}
+        smoothness={3}
+        position={[0, 0.29, 0]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial
+          color={hovered ? "#3d2f25" : "#2b211a"}
+          roughness={0.4}
+          metalness={0.25}
+        />
       </RoundedBox>
       {/* Inner satin brass bevel */}
-      <mesh position={[0, 0.26, 0.011]}>
-        <boxGeometry args={[0.388, 0.488, 0.008]} />
-        <meshStandardMaterial color="#c89d54" roughness={0.28} metalness={0.85} />
+      <mesh position={[0, 0.29, 0.012]}>
+        <boxGeometry args={[0.425, 0.545, 0.008]} />
+        <meshStandardMaterial color="#cfa459" roughness={0.28} metalness={0.85} />
       </mesh>
-      {/* Archival matte photograph */}
-      <mesh position={[0, 0.26, 0.016]}>
-        <planeGeometry args={[0.37, 0.47]} />
-        <meshStandardMaterial map={photoTex} roughness={0.35} />
+      {/* Letterpress poem print */}
+      <mesh position={[0, 0.29, 0.017]}>
+        <planeGeometry args={[0.405, 0.525]} />
+        <meshStandardMaterial map={poemTex} roughness={0.42} />
       </mesh>
-      {/* Subtle glossy glass reflection layer */}
-      <mesh position={[0, 0.26, 0.018]}>
-        <planeGeometry args={[0.37, 0.47]} />
+      {/* Glossy museum glass sheen */}
+      <mesh position={[0, 0.29, 0.019]}>
+        <planeGeometry args={[0.405, 0.525]} />
         <meshPhysicalMaterial
           color="#ffffff"
           transparent
-          opacity={0.08}
+          opacity={0.07}
           roughness={0.05}
           clearcoat={1}
         />
       </mesh>
+
+      {hovered && (
+        <Html position={[0, 0.72, 0.05]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+          <div className="whitespace-nowrap rounded-full border border-amber-300/45 bg-[#12161d]/94 px-3 py-1 shadow-xl backdrop-blur-md">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              <span className="font-medium text-white">Nightclub</span>
+              <span className="text-slate-300/80">· Billy Collins</span>
+            </div>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
@@ -169,26 +214,23 @@ function AmberCandle({ position }: { position: [number, number, number] }) {
       <pointLight
         position={[0, 0.22, 0.08]}
         color="#ffad52"
-        intensity={1.9}
-        distance={3.6}
+        intensity={1.7}
+        distance={3.5}
         decay={2}
       />
     </group>
   );
 }
 
-/**
- * Architectural Digest / Perfect Days moody studio interior:
- * - Smoky charcoal-taupe limewash plaster wall with bump texture
- * - Vertical fluted walnut acoustic slat accent panel behind the desk
- * - Floating oiled-walnut bookshelf with warm 2700K under-shelf LED strip
- * - Framed photo, Philadelphia Eagles cap, terracotta plant & glowing amber candle
- * - Oiled-walnut desk with stitched charcoal pebbled-leather desk mat
- */
-export function StudyRoomEnvironment() {
+export function StudyRoomEnvironment({
+  onOpenPoem,
+}: {
+  onOpenPoem: () => void;
+}) {
   const walnut = useMemo(() => createOiledWalnutTextures(), []);
   const limewash = useMemo(() => createLimewashWallTextures(), []);
   const leather = useMemo(() => createLeatherMatTexture(), []);
+  const windowCityTex = useMemo(() => createSmallWindowCityTexture(), []);
 
   return (
     <group>
@@ -203,14 +245,38 @@ export function StudyRoomEnvironment() {
         />
       </mesh>
 
-      {/* Vertical fluted walnut acoustic slats accent panel behind the center of the desk */}
+      {/* ── SMALL RECESSED ARCHITECTURAL WINDOW TO THE LEFT OF THE WOOD PANELING ── */}
+      <group position={[-3.22, 1.52, -1.43]}>
+        {/* Outer matte-black architectural window surround */}
+        <RoundedBox args={[1.22, 1.72, 0.08]} radius={0.015} smoothness={3} castShadow receiveShadow>
+          <meshStandardMaterial color="#1a1d22" roughness={0.45} metalness={0.5} />
+        </RoundedBox>
+        {/* Recessed twilight city panorama */}
+        <mesh position={[0, 0, 0.042]}>
+          <planeGeometry args={[1.08, 1.58]} />
+          <meshBasicMaterial map={windowCityTex} toneMapped={false} />
+        </mesh>
+        {/* Slim dark-steel cross mullion */}
+        <mesh position={[0, 0.08, 0.048]}>
+          <boxGeometry args={[1.1, 0.028, 0.02]} />
+          <meshStandardMaterial color="#1a1d22" roughness={0.45} metalness={0.5} />
+        </mesh>
+        {/* Subtle walnut window sill ledge */}
+        <RoundedBox args={[1.3, 0.055, 0.18]} radius={0.012} smoothness={3} position={[0, -0.88, 0.05]} castShadow receiveShadow>
+          <meshStandardMaterial map={walnut.map} roughness={0.45} />
+        </RoundedBox>
+        {/* Cool blue-hour bounce light spilling softly from the window */}
+        <pointLight position={[0.1, 0.1, 0.45]} color="#9ec2f0" intensity={1.35} distance={4.2} decay={2} />
+      </group>
+
+      {/* Vertical fluted walnut acoustic slats accent panel behind the desk */}
       <group position={[0, 1.45, -1.43]}>
         <mesh position={[0, 0, -0.01]}>
-          <planeGeometry args={[4.45, 5.8]} />
+          <planeGeometry args={[4.6, 5.8]} />
           <meshStandardMaterial color="#151312" roughness={0.95} />
         </mesh>
-        {Array.from({ length: 34 }).map((_, i) => {
-          const sx = -2.14 + i * 0.13;
+        {Array.from({ length: 35 }).map((_, i) => {
+          const sx = -2.21 + i * 0.13;
           return (
             <mesh key={i} position={[sx, 0, 0.015]} castShadow receiveShadow>
               <boxGeometry args={[0.068, 5.8, 0.036]} />
@@ -234,10 +300,10 @@ export function StudyRoomEnvironment() {
         <meshStandardMaterial color="#252220" roughness={0.94} />
       </mesh>
 
-      {/* ── FLOATING OILED-WALNUT BOOKSHELF WITH 2700K UNDER-SHELF LED MOOD LIGHT ── */}
+      {/* ── FLOATING OILED-WALNUT BOOKSHELF WITH SOFT 2700K UNDER-SHELF WASH ── */}
       <group position={[0, 1.56, -1.14]}>
         <RoundedBox
-          args={[3.9, 0.09, 0.58]}
+          args={[4.15, 0.09, 0.62]}
           radius={0.018}
           smoothness={4}
           castShadow
@@ -247,34 +313,34 @@ export function StudyRoomEnvironment() {
             map={walnut.map}
             bumpMap={walnut.bumpMap}
             bumpScale={0.01}
-            roughness={0.42}
-            metalness={0.06}
+            roughness={0.44}
+            metalness={0.05}
           />
         </RoundedBox>
 
-        {/* Recessed warm 2700K LED light bar tucked underneath the shelf */}
-        <mesh position={[0, -0.048, -0.06]}>
-          <boxGeometry args={[3.4, 0.012, 0.035]} />
-          <meshBasicMaterial color="#ffd594" toneMapped={false} />
+        {/* Recessed warm 2700K LED light bar tucked close to the back wall */}
+        <mesh position={[0, -0.048, -0.18]}>
+          <boxGeometry args={[3.5, 0.01, 0.025]} />
+          <meshBasicMaterial color="#ffcf88" toneMapped={false} />
         </mesh>
-        {/* Warm golden mood wash pouring down onto the wall slats, MacBook & desk */}
+        {/* Warm golden mood wash aimed along the fluted slats (moved back so it won't glare on MacBook palm rest) */}
         <pointLight
-          position={[-0.95, -0.18, 0.05]}
+          position={[-1.1, -0.18, -0.15]}
           color="#ffb969"
-          intensity={3.6}
-          distance={5.5}
-          decay={1.9}
+          intensity={2.4}
+          distance={4.6}
+          decay={2}
         />
         <pointLight
-          position={[0.95, -0.18, 0.05]}
+          position={[1.1, -0.18, -0.15]}
           color="#ffb969"
-          intensity={3.6}
-          distance={5.5}
-          decay={1.9}
+          intensity={2.4}
+          distance={4.6}
+          decay={2}
         />
 
         {/* Matte-brass architectural shelf brackets */}
-        {[-1.42, 1.42].map((bx, i) => (
+        {[-1.55, 1.55].map((bx, i) => (
           <group key={i} position={[bx, -0.1, -0.16]}>
             <mesh castShadow>
               <boxGeometry args={[0.042, 0.16, 0.038]} />
@@ -287,15 +353,15 @@ export function StudyRoomEnvironment() {
           </group>
         ))}
 
-        {/* Framed photo leaning on the shelf (ready for Om's picture) */}
-        <ShelfPhotoFrame position={[0.24, 0.045, -0.08]} />
+        {/* Clickable framed "Nightclub" poem by Billy Collins */}
+        <ShelfPoemFrame position={[0.14, 0.045, -0.09]} onSelect={onOpenPoem} />
 
-        {/* Midnight-green Philadelphia Eagles cap on the shelf */}
-        <EaglesCap position={[0.88, 0.045, 0.02]} />
+        {/* True-to-size midnight-green Philadelphia Eagles cap with official logo */}
+        <EaglesCap position={[0.92, 0.045, 0.02]} />
 
-        {/* Terracotta plant & glowing amber candle on the right */}
-        <ShelfPlant position={[1.48, 0.045, -0.02]} />
-        <AmberCandle position={[-1.64, 0.045, 0.04]} />
+        {/* Terracotta plant & glowing amber candle */}
+        <ShelfPlant position={[1.64, 0.045, -0.02]} />
+        <AmberCandle position={[-1.78, 0.045, 0.04]} />
       </group>
 
       {/* ── RICH OILED-WALNUT DESK & STITCHED CHARCOAL LEATHER MAT ── */}
@@ -312,8 +378,8 @@ export function StudyRoomEnvironment() {
             map={walnut.map}
             bumpMap={walnut.bumpMap}
             bumpScale={0.012}
-            roughness={0.38}
-            metalness={0.06}
+            roughness={0.4}
+            metalness={0.05}
           />
         </RoundedBox>
 
@@ -337,7 +403,7 @@ export function StudyRoomEnvironment() {
             map={leather.map}
             bumpMap={leather.bumpMap}
             bumpScale={0.008}
-            roughness={0.72}
+            roughness={0.74}
           />
         </RoundedBox>
       </group>

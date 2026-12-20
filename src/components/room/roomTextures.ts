@@ -178,52 +178,62 @@ export function createLeatherMatTexture(): {
 }
 
 /**
- * Framed architectural / editorial placeholder photograph on the shelf.
- * Easily swappable to any user photo at /public/images/frame.jpg.
+ * Archival letterpress framed poem texture ("Nightclub" by Billy Collins) on the shelf.
  */
-export function createFramedPhotoTexture(): THREE.CanvasTexture {
+export function createFramedPoemTexture(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = 512;
   c.height = 640;
   const ctx = c.getContext("2d")!;
 
-  // Matte archival cream passe-partout border
-  ctx.fillStyle = "#ede7db";
+  // Warm archival cotton rag paper
+  ctx.fillStyle = "#f4eee2";
   ctx.fillRect(0, 0, 512, 640);
 
-  // Inner moody B&W / warm sepia film photograph (Tokyo/London night street silhouette)
-  const px = 56;
-  const py = 64;
-  const pw = 400;
-  const ph = 512;
-  const sky = ctx.createLinearGradient(px, py, px, py + ph);
-  sky.addColorStop(0, "#171c26");
-  sky.addColorStop(0.55, "#2f333d");
-  sky.addColorStop(0.8, "#7e5e46");
-  sky.addColorStop(1, "#1e1b18");
-  ctx.fillStyle = sky;
-  ctx.fillRect(px, py, pw, ph);
-
-  // Warm sun/moon reflection over calm horizon
-  const orb = ctx.createRadialGradient(256, 360, 8, 256, 360, 120);
-  orb.addColorStop(0, "rgba(255, 224, 172, 0.92)");
-  orb.addColorStop(0.35, "rgba(235, 166, 98, 0.35)");
-  orb.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = orb;
-  ctx.fillRect(px, py, pw, ph);
-
-  // Minimalist tree / architecture foreground silhouette
-  ctx.fillStyle = "#141312";
-  ctx.fillRect(px, 435, pw, 141);
-  ctx.fillStyle = "rgba(255, 212, 152, 0.28)";
-  for (let i = 0; i < 14; i++) {
-    ctx.fillRect(216 + (i % 3) * 18 - i * 2, 444 + i * 8, 80 - i * 3, 2);
-  }
-
-  // Inner mat shadow line
-  ctx.strokeStyle = "rgba(0,0,0,0.22)";
+  // Subtle double-rule matte border
+  ctx.strokeStyle = "rgba(85, 68, 48, 0.22)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(px, py, pw, ph);
+  ctx.strokeRect(36, 40, 440, 560);
+  ctx.strokeStyle = "rgba(85, 68, 48, 0.1)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(46, 50, 420, 540);
+
+  // Crisp letterpress title & author
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#1d1916";
+  ctx.font = "600 44px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Nightclub", 256, 148);
+
+  ctx.fillStyle = "#6e563e";
+  ctx.font = "italic 22px Georgia, 'Times New Roman', serif";
+  ctx.fillText("Billy Collins", 256, 186);
+
+  // Thin brass divider line
+  ctx.fillStyle = "#b88e46";
+  ctx.fillRect(196, 212, 120, 2);
+
+  // Editorial stanza lines
+  ctx.fillStyle = "rgba(35, 30, 26, 0.78)";
+  ctx.font = "400 18px Georgia, 'Times New Roman', serif";
+  const lines = [
+    "You are so beautiful and I am a fool",
+    "to be in love with you",
+    "is a theme that keeps recurring",
+    "in songs and poems.",
+    "",
+    "There seems to be nearly as many songs",
+    "as there are heartbreaks,",
+    "and tonight the room is dim and warm,",
+    "a voice drifting over the keys.",
+  ];
+  lines.forEach((line, i) => {
+    ctx.fillText(line, 256, 268 + i * 28);
+  });
+
+  // Subtle footer flourish
+  ctx.fillStyle = "rgba(110, 86, 62, 0.6)";
+  ctx.font = "500 13px -apple-system, BlinkMacSystemFont, sans-serif";
+  ctx.fillText("CLICK TO READ  ·  OM'S FAVORITE POEMS", 256, 558);
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -327,27 +337,39 @@ export function createMacScreenTexture(): THREE.CanvasTexture {
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
   ctx.font = "600 112px Georgia, 'Times New Roman', serif";
-  ctx.fillText("Om Suchak's Desk", 768, 408);
+  ctx.fillText("Om Suchak's Desk", 768, 385);
 
+  // Big, clean, unmistakable glowing circular Play button (no tiny text)
+  const btnX = 768;
+  const btnY = 548;
+  const btnR = 76;
+
+  // Soft outer glow halo
+  const halo = ctx.createRadialGradient(btnX, btnY, btnR * 0.6, btnX, btnY, btnR * 1.65);
+  halo.addColorStop(0, "rgba(232, 126, 36, 0.42)");
+  halo.addColorStop(1, "rgba(232, 126, 36, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(btnX, btnY, btnR * 1.65, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Tactile circular button fill
   ctx.fillStyle = "#e07a22";
   ctx.beginPath();
-  ctx.roundRect(578, 478, 380, 102, 51);
+  ctx.arc(btnX, btnY, btnR, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 235, 200, 0.45)";
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = "rgba(255, 240, 210, 0.55)";
+  ctx.lineWidth = 4;
   ctx.stroke();
 
+  // Bold centered Play triangle
   ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.moveTo(646, 506);
-  ctx.lineTo(646, 552);
-  ctx.lineTo(684, 529);
+  ctx.moveTo(btnX - 20, btnY - 32);
+  ctx.lineTo(btnX - 20, btnY + 32);
+  ctx.lineTo(btnX + 34, btnY);
   ctx.closePath();
   ctx.fill();
-
-  ctx.textAlign = "left";
-  ctx.font = "600 38px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText("Play welcome", 706, 542);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
   ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
@@ -435,6 +457,82 @@ export function createPageBlockTexture(): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
+  return tex;
+}
+
+/**
+ * Soft atmospheric twilight city view for the small recessed side window.
+ */
+export function createSmallWindowCityTexture(): THREE.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 768;
+  const ctx = c.getContext("2d")!;
+
+  // Deep blue-hour twilight gradient
+  const sky = ctx.createLinearGradient(0, 0, 0, 768);
+  sky.addColorStop(0.0, "#0b1426");
+  sky.addColorStop(0.45, "#162642");
+  sky.addColorStop(0.76, "#2a3e5e");
+  sky.addColorStop(0.92, "#615868");
+  sky.addColorStop(1.0, "#997362");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 512, 768);
+
+  let s = 2026;
+  const rand = () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+
+  // Faint twilight stars
+  for (let i = 0; i < 40; i++) {
+    ctx.fillStyle = `rgba(240, 246, 255, ${0.2 + rand() * 0.45})`;
+    ctx.beginPath();
+    ctx.arc(rand() * 512, rand() * 340, 0.7 + rand() * 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Two delicate distant skyline silhouette layers
+  const drawLayer = (baseY: number, minH: number, maxH: number, col: string, dot: number) => {
+    let x = -10;
+    while (x < 522) {
+      const w = 18 + rand() * 36;
+      const h = minH + rand() * (maxH - minH);
+      const y = baseY - h;
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y, w, h + 220);
+
+      const cols = Math.max(2, Math.floor(w / (dot * 3)));
+      const rows = Math.max(3, Math.floor(h / (dot * 3.5)));
+      for (let r = 1; r < rows; r++) {
+        for (let cc = 0; cc < cols; cc++) {
+          if (rand() < 0.24) {
+            ctx.fillStyle =
+              rand() > 0.25
+                ? `rgba(255, 220, 155, ${0.4 + rand() * 0.5})`
+                : `rgba(180, 220, 255, ${0.3 + rand() * 0.4})`;
+            ctx.fillRect(x + 3 + cc * ((w - 6) / cols), y + 6 + r * ((h - 10) / rows), dot, dot);
+          }
+        }
+      }
+      x += w + 2 + rand() * 6;
+    }
+  };
+
+  drawLayer(660, 80, 210, "#1c2a42", 2);
+  drawLayer(705, 50, 150, "#111b2e", 2.4);
+
+  // Soft warm horizon glow
+  const mist = ctx.createLinearGradient(0, 620, 0, 768);
+  mist.addColorStop(0, "rgba(255, 195, 130, 0)");
+  mist.addColorStop(1, "rgba(255, 178, 115, 0.26)");
+  ctx.fillStyle = mist;
+  ctx.fillRect(0, 620, 512, 148);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   return tex;
 }
 

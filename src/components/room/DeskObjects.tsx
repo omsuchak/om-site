@@ -38,7 +38,7 @@ function MacBook({
 
   return (
     <group position={[0, 0.018, 0.02]}>
-      {/* Unibody brushed silver-aluminum base */}
+      {/* Unibody brushed silver-aluminum base (higher roughness prevents harsh glare blobs) */}
       <RoundedBox
         args={[1.64, 0.044, 1.12]}
         radius={0.016}
@@ -47,7 +47,7 @@ function MacBook({
         castShadow
         receiveShadow
       >
-        <meshStandardMaterial color="#d9dfe6" roughness={0.22} metalness={0.86} />
+        <meshStandardMaterial color="#cfd5dc" roughness={0.38} metalness={0.76} />
       </RoundedBox>
 
       {/* Subtle rubber feet */}
@@ -193,34 +193,58 @@ function MacBook({
 }
 
 /**
- * Gleaming Nintendo ceramic-white & mint wheeled toy robot plugged into the Mac.
+ * Gleaming ceramic-white & mint wheeled Segway robot cruising smoothly in a
+ * self-balancing oval loop on the right side of the desk with spinning wheels.
  * Clicking opens Om's "I built a Segway as a kid" YouTube popup.
  */
 function ToyRobot({ onSelect }: { onSelect: () => void }) {
   const [hovered, setHovered] = useState(false);
+  const rootRef = useRef<THREE.Group>(null);
   const bodyRef = useRef<THREE.Group>(null);
+  const wheelLRef = useRef<THREE.Group>(null);
+  const wheelRRef = useRef<THREE.Group>(null);
+  const phaseRef = useRef(0);
 
-  const cableGeo = useMemo(() => {
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.34, 0.04, -0.26),
-      new THREE.Vector3(-0.2, 0.02, -0.14),
-      new THREE.Vector3(-0.1, 0.024, -0.02),
-      new THREE.Vector3(-0.04, 0.06, 0.02),
-    ]);
-    return new THREE.TubeGeometry(curve, 24, 0.01, 10, false);
-  }, []);
+  useFrame((_, delta) => {
+    // Pause gently on hover so it's effortless to click
+    if (!hovered) {
+      phaseRef.current += delta * 0.72;
+    }
+    const a = phaseRef.current;
 
-  useFrame(({ clock }) => {
-    if (!bodyRef.current) return;
-    const t = clock.getElapsedTime();
-    bodyRef.current.rotation.z = Math.sin(t * (hovered ? 4.8 : 1.9)) * (hovered ? 0.055 : 0.018);
-    bodyRef.current.position.y = hovered ? 0.03 : 0;
+    // Smooth oval loop in the open zone between the MacBook and pen mug
+    const cx = 1.24;
+    const cz = 0.24;
+    const rx = 0.22;
+    const rz = 0.34;
+    const x = cx + Math.cos(a) * rx;
+    const z = cz + Math.sin(a) * rz;
+
+    // Tangent direction of travel along the oval
+    const dx = -Math.sin(a) * rx;
+    const dz = Math.cos(a) * rz;
+    const heading = Math.atan2(dx, dz);
+
+    if (rootRef.current) {
+      rootRef.current.position.set(x, 0.018, z);
+      rootRef.current.rotation.y = heading;
+    }
+    if (bodyRef.current) {
+      // Self-balancing forward lean + subtle turn bank
+      bodyRef.current.rotation.x = hovered ? 0 : 0.08 + Math.sin(a * 2) * 0.03;
+      bodyRef.current.rotation.z = hovered ? 0 : 0.06;
+    }
+    if (!hovered) {
+      const spin = delta * 3.8;
+      if (wheelLRef.current) wheelLRef.current.rotation.x += spin;
+      if (wheelRRef.current) wheelRRef.current.rotation.x += spin;
+    }
   });
 
   return (
     <group
-      position={[1.22, 0.018, 0.26]}
-      rotation={[0, -0.34, 0]}
+      ref={rootRef}
+      position={[1.24, 0.018, 0.24]}
       onPointerOver={(e) => {
         e.stopPropagation();
         setHovered(true);
@@ -236,34 +260,41 @@ function ToyRobot({ onSelect }: { onSelect: () => void }) {
         onSelect();
       }}
     >
-      {/* Sleek USB-C cable plugged into the MacBook */}
-      <mesh geometry={cableGeo} castShadow>
-        <meshStandardMaterial color="#3c444d" roughness={0.55} />
-      </mesh>
-      <mesh position={[-0.36, 0.042, -0.28]} rotation={[0, 0.34, 0]}>
-        <boxGeometry args={[0.06, 0.026, 0.032]} />
-        <meshStandardMaterial color="#cfd5dd" roughness={0.3} metalness={0.75} />
-      </mesh>
+      {/* Left & Right sculpted Segway wheels that spin as it rolls */}
+      <group ref={wheelLRef} position={[-0.22, 0.14, 0]}>
+        <group rotation={[0, 0, Math.PI / 2]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.14, 0.14, 0.072, 28]} />
+            <meshStandardMaterial color="#23272e" roughness={0.75} />
+          </mesh>
+          <mesh>
+            <cylinderGeometry args={[0.088, 0.088, 0.078, 24]} />
+            <meshStandardMaterial color="#dce2e8" roughness={0.22} metalness={0.85} />
+          </mesh>
+          <mesh position={[0.04, 0, 0]}>
+            <boxGeometry args={[0.02, 0.084, 0.02]} />
+            <meshStandardMaterial color="#47a076" roughness={0.3} />
+          </mesh>
+        </group>
+      </group>
+      <group ref={wheelRRef} position={[0.22, 0.14, 0]}>
+        <group rotation={[0, 0, Math.PI / 2]}>
+          <mesh castShadow>
+            <cylinderGeometry args={[0.14, 0.14, 0.072, 28]} />
+            <meshStandardMaterial color="#23272e" roughness={0.75} />
+          </mesh>
+          <mesh>
+            <cylinderGeometry args={[0.088, 0.088, 0.078, 24]} />
+            <meshStandardMaterial color="#dce2e8" roughness={0.22} metalness={0.85} />
+          </mesh>
+          <mesh position={[0.04, 0, 0]}>
+            <boxGeometry args={[0.02, 0.084, 0.02]} />
+            <meshStandardMaterial color="#47a076" roughness={0.3} />
+          </mesh>
+        </group>
+      </group>
 
       <group ref={bodyRef}>
-        {/* Two sculpted Segway-style rubber wheels with brushed alloy hubs */}
-        {[-0.22, 0.22].map((wx, i) => (
-          <group key={i} position={[wx, 0.14, 0]} rotation={[0, 0, Math.PI / 2]}>
-            <mesh castShadow>
-              <cylinderGeometry args={[0.14, 0.14, 0.072, 28]} />
-              <meshStandardMaterial color="#23272e" roughness={0.75} />
-            </mesh>
-            <mesh>
-              <cylinderGeometry args={[0.088, 0.088, 0.078, 24]} />
-              <meshStandardMaterial color="#dce2e8" roughness={0.22} metalness={0.85} />
-            </mesh>
-            <mesh>
-              <cylinderGeometry args={[0.036, 0.036, 0.082, 16]} />
-              <meshStandardMaterial color="#47a076" roughness={0.3} metalness={0.4} />
-            </mesh>
-          </group>
-        ))}
-
         {/* Ceramic-white enamel rounded torso with clearcoat */}
         <RoundedBox
           args={[0.37, 0.33, 0.27]}
@@ -434,7 +465,8 @@ function EssaysNotebook({ onSelect }: { onSelect: () => void }) {
 }
 
 /**
- * Glossy emerald-sage glazed ceramic pen cup holding clickable X & LinkedIn pens.
+ * Handcrafted lathe-turned emerald stoneware mug with curved ergonomic handle,
+ * hollow glazed interior, and unglazed clay foot ring holding clickable X & LinkedIn pens.
  */
 function BrandedPenCup() {
   const [hoveredPen, setHoveredPen] = useState<"x" | "linkedin" | null>(null);
@@ -442,32 +474,70 @@ function BrandedPenCup() {
   const xBadge = useMemo(() => createPenBadgeTexture("𝕏", "#14171c", "#ffffff"), []);
   const liBadge = useMemo(() => createPenBadgeTexture("in", "#0a66c2", "#ffffff"), []);
 
+  // Lathe-turned sculpted ceramic mug profile (real wall thickness & curved taper)
+  const mugGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, 0.03),
+      new THREE.Vector2(0.155, 0.03),
+      new THREE.Vector2(0.175, 0.06),
+      new THREE.Vector2(0.205, 0.22),
+      new THREE.Vector2(0.21, 0.41),
+      new THREE.Vector2(0.2, 0.46),
+      new THREE.Vector2(0.182, 0.465),
+      new THREE.Vector2(0.174, 0.44),
+      new THREE.Vector2(0.168, 0.08),
+      new THREE.Vector2(0.0, 0.07),
+    ];
+    return new THREE.LatheGeometry(pts, 48);
+  }, []);
+
+  // Sculpted curved ceramic handle
+  const handleGeo = useMemo(() => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.19, 0.37, 0),
+      new THREE.Vector3(0.31, 0.36, 0),
+      new THREE.Vector3(0.33, 0.23, 0),
+      new THREE.Vector3(0.29, 0.12, 0),
+      new THREE.Vector3(0.175, 0.11, 0),
+    ]);
+    return new THREE.TubeGeometry(curve, 28, 0.024, 14, false);
+  }, []);
+
   const openExternal = (url: string) => {
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
-    <group position={[2.04, 0.018, -0.44]}>
-      {/* Glossy kiln-fired emerald ceramic cup */}
-      <mesh position={[0, 0.23, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.195, 0.165, 0.46, 36]} />
+    <group position={[2.04, 0.018, -0.44]} rotation={[0, -0.25, 0]}>
+      {/* Unglazed speckled stoneware foot ring */}
+      <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
+        <cylinderGeometry args={[0.162, 0.155, 0.04, 36]} />
+        <meshStandardMaterial color="#b8a58e" roughness={0.88} />
+      </mesh>
+      {/* Kiln-fired glossy emerald stoneware mug body */}
+      <mesh geometry={mugGeo} castShadow receiveShadow>
         <meshPhysicalMaterial
-          color="#1f6b49"
+          color="#17593d"
           roughness={0.14}
-          metalness={0.05}
+          metalness={0.04}
           clearcoat={1}
-          clearcoatRoughness={0.08}
+          clearcoatRoughness={0.07}
         />
       </mesh>
-      {/* Cream glazed ceramic rim */}
-      <mesh position={[0, 0.455, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.188, 0.015, 14, 32]} />
-        <meshStandardMaterial color="#f0e7d6" roughness={0.25} />
+      {/* Sculpted curved ceramic handle */}
+      <mesh geometry={handleGeo} castShadow>
+        <meshPhysicalMaterial
+          color="#17593d"
+          roughness={0.14}
+          metalness={0.04}
+          clearcoat={1}
+          clearcoatRoughness={0.07}
+        />
       </mesh>
-      {/* Cup interior */}
-      <mesh position={[0, 0.44, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.175, 28]} />
-        <meshStandardMaterial color="#1a3b2c" roughness={0.85} />
+      {/* Subtle satin cream drip-glaze lip */}
+      <mesh position={[0, 0.46, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[0.191, 0.013, 16, 48]} />
+        <meshPhysicalMaterial color="#ece2d0" roughness={0.18} clearcoat={0.85} />
       </mesh>
 
       {/* X-branded pen */}
