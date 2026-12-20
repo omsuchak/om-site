@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { PROJECTS } from "@/content/site";
-import { ProjectRoom } from "@/components/rooms/ProjectRoom";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { WorldWatchApp } from "@/components/worldwatch/WorldWatchApp";
 
 export const metadata = {
   title: "WorldWatch — Om Suchak",
-  description: PROJECTS["project-worldwatch"].tagline,
 };
 
 export default function WorldWatchPage() {
@@ -20,21 +18,32 @@ export default function WorldWatchPage() {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-4xl">
-        <div className="mb-10 flex items-center justify-between border-b border-amber-200/12 pb-5">
+      <div className="relative z-10 mx-auto max-w-6xl">
+        <div className="mb-8 flex items-center justify-between border-b border-amber-200/12 pb-5">
           <Link
             href="/"
             className="group inline-flex items-center gap-2 rounded-full border border-amber-200/15 bg-amber-950/40 px-3.5 py-1.5 text-xs text-amber-100/80 transition hover:border-amber-300/40 hover:bg-amber-900/50 hover:text-amber-50"
           >
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
-            <span>Back to Om&apos;s room</span>
+            <span>Back to Om&apos;s desk</span>
           </Link>
-          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-200/45">
-            omsuchak.com/worldwatch
-          </span>
+
+          <a
+            href="https://github.com/omsuchak/worldwatch"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/30 bg-amber-500/15 px-3.5 py-1.5 text-xs font-medium text-amber-100 transition hover:bg-amber-500/25"
+          >
+            <span>GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
 
-        <ProjectRoom project={PROJECTS["project-worldwatch"]} roomNumber="WORLDWATCH" />
+        <h1 className="mb-7 font-serif text-4xl font-medium tracking-tight text-amber-50 sm:text-5xl">
+          WorldWatch
+        </h1>
+
+        <WorldWatchApp />
       </div>
     </main>
   );
