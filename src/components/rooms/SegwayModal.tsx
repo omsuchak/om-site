@@ -41,7 +41,7 @@ export function SegwayModal({ onClose }: SegwayModalProps) {
         <div className="mb-5 flex items-start justify-between gap-4">
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-400/90">
-              Street Find · Sidewalk
+              Desk Toy · Hardware
             </p>
             <h2 className="mt-1 font-serif text-2xl font-medium text-amber-50 sm:text-3xl">
               I built a Segway as a kid

@@ -6,8 +6,8 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: #04060d;
-  overflow: hidden;
+  background-color: #060405;
+  overflow-x: hidden;
 }
 
 ::selection {

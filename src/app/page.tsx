@@ -1,7 +1,5 @@
-import { getAllEssays } from "@/lib/essays";
-import { WaterfrontExperience } from "@/components/WaterfrontExperience";
+import { OmRoomExperience } from "@/components/OmRoomExperience";
 
 export default function HomePage() {
-  const essays = getAllEssays();
-  return <WaterfrontExperience essays={essays} />;
+  return <OmRoomExperience />;
 }
