@@ -1,0 +1,14 @@
+{
+  "totalCreditsUsed": 77,
+  "entries": {
+    "18441a007652c0da009b17ada363cace0b2183081062327831c7aca3af0eb7e0": {
+      "filename": "welcome.mp3",
+      "voice": "orator",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "modelId": "eleven_multilingual_v2",
+      "chars": 77,
+      "credits": 77,
+      "generatedAt": "2026-12-20T00:50:02.986Z"
+    }
+  }
+}
