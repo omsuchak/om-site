@@ -67,22 +67,36 @@ export async function listRepoDirectory(repoRelativeDir: string): Promise<string
   return fs.readdirSync(localDir);
 }
 
+// The object media type returns the sha for files over 1 MB, which the default JSON type rejects.
+async function getRepoFileSha(repoRelativePath: string): Promise<string | undefined> {
+  const res = await githubFetch(`contents/${repoRelativePath}?ref=${REPO_BRANCH}`, {
+    headers: { Accept: "application/vnd.github.object" },
+  });
+  if (res.status === 404) return undefined;
+  if (!res.ok) {
+    throw new Error(`GitHub read failed (${res.status}): ${await res.text()}`);
+  }
+  return ((await res.json()) as { sha: string }).sha;
+}
+
 export async function writeRepoFile(
   repoRelativePath: string,
-  content: string,
+  content: string | Buffer,
   commitMessage: string
 ): Promise<{ mode: "github" | "local" }> {
   const token = getGitHubToken();
   if (token) {
-    const existing = await readRepoFile(repoRelativePath);
+    const existingSha = await getRepoFileSha(repoRelativePath);
     const res = await githubFetch(`contents/${repoRelativePath}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: commitMessage,
-        content: Buffer.from(content, "utf-8").toString("base64"),
+        content: Buffer.isBuffer(content)
+          ? content.toString("base64")
+          : Buffer.from(content, "utf-8").toString("base64"),
         branch: REPO_BRANCH,
-        ...(existing?.sha ? { sha: existing.sha } : {}),
+        ...(existingSha ? { sha: existingSha } : {}),
       }),
     });
     if (!res.ok) {
@@ -93,7 +107,7 @@ export async function writeRepoFile(
 
   const localPath = path.join(process.cwd(), repoRelativePath);
   fs.mkdirSync(path.dirname(localPath), { recursive: true });
-  fs.writeFileSync(localPath, content, "utf-8");
+  fs.writeFileSync(localPath, content);
   return { mode: "local" };
 }
 
@@ -103,14 +117,14 @@ export async function deleteRepoFile(
 ): Promise<{ mode: "github" | "local" }> {
   const token = getGitHubToken();
   if (token) {
-    const existing = await readRepoFile(repoRelativePath);
-    if (!existing?.sha) return { mode: "github" };
+    const existingSha = await getRepoFileSha(repoRelativePath);
+    if (!existingSha) return { mode: "github" };
     const res = await githubFetch(`contents/${repoRelativePath}`, {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         message: commitMessage,
-        sha: existing.sha,
+        sha: existingSha,
         branch: REPO_BRANCH,
       }),
     });

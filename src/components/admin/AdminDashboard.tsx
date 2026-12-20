@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -37,7 +37,7 @@ export function AdminDashboard() {
   const [auth, setAuth] = useState<AuthStatus | null>(null);
   const [password, setPassword] = useState("");
   const [authError, setAuthError] = useState("");
-  const [tab, setTab] = useState<"lists" | "essays">("lists");
+  const [tab, setTab] = useState<"lists" | "essays" | "resume">("lists");
 
   // Lists state
   const [sections, setSections] = useState<MediaListSection[]>([]);
@@ -49,6 +49,11 @@ export function AdminDashboard() {
   const [editing, setEditing] = useState<Essay>(EMPTY_ESSAY);
   const [tagsInput, setTagsInput] = useState("");
   const [savingEssay, setSavingEssay] = useState(false);
+
+  // Resume upload state
+  const [resumeFile, setResumeFile] = useState<File | null>(null);
+  const resumeFileInput = useRef<HTMLInputElement>(null);
+  const [uploadingResume, setUploadingResume] = useState(false);
 
   // Toast feedback
   const [toast, setToast] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -238,6 +243,36 @@ export function AdminDashboard() {
     }
   };
 
+  const uploadResume = async () => {
+    if (!resumeFile) {
+      flash("err", "Choose a PDF to upload.");
+      return;
+    }
+    setUploadingResume(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", resumeFile);
+      const res = await fetch("/api/admin/resume", {
+        method: "PUT",
+        body: formData,
+      });
+      const data = (await res.json()) as { ok?: boolean; mode?: string; error?: string };
+      if (!res.ok) throw new Error(data.error || "Upload failed");
+      setResumeFile(null);
+      if (resumeFileInput.current) resumeFileInput.current.value = "";
+      flash(
+        "ok",
+        data.mode === "github"
+          ? "Resume committed to GitHub — the live site updates after the Vercel redeploy (~1 min)."
+          : "Resume saved locally — the live site updates after the Vercel redeploy (~1 min)."
+      );
+    } catch (err) {
+      flash("err", err instanceof Error ? err.message : "Failed to upload resume");
+    } finally {
+      setUploadingResume(false);
+    }
+  };
+
   if (!auth) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-[#16110e] text-amber-100/70">
@@ -312,7 +347,7 @@ export function AdminDashboard() {
             <h1 className="font-serif text-2xl font-medium">Admin</h1>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setTab("lists")}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
@@ -334,6 +369,17 @@ export function AdminDashboard() {
             >
               <FileText className="h-3.5 w-3.5" />
               Notebook
+            </button>
+            <button
+              onClick={() => setTab("resume")}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-medium transition ${
+                tab === "resume"
+                  ? "bg-amber-500 text-[#16110e]"
+                  : "border border-amber-200/15 text-amber-100/75 hover:border-amber-300/40"
+              }`}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Resume
             </button>
             <button
               onClick={handleLogout}
@@ -621,6 +667,58 @@ export function AdminDashboard() {
               </div>
             </div>
           </div>
+        )}
+
+        {tab === "resume" && (
+          <section className="mt-8 max-w-2xl space-y-5">
+            <div className="rounded-2xl border border-amber-200/12 bg-[#1f1713] p-6">
+              <h2 className="font-serif text-xl font-medium text-amber-50">Resume PDF</h2>
+              <p className="mt-2 text-sm leading-relaxed text-amber-100/65">
+                Replace the PDF served at <code>/resume</code>.
+              </p>
+              <p className="mt-2 text-xs text-amber-200/55">
+                The live site updates after the Vercel redeploy (~1 min).
+              </p>
+              <a
+                href="/resume"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex rounded-full border border-amber-200/20 px-4 py-2 text-xs font-medium text-amber-100 hover:border-amber-300/50"
+              >
+                View /resume
+              </a>
+            </div>
+
+            <div className="space-y-4 rounded-2xl border border-amber-200/12 bg-[#1f1713] p-6">
+              <label
+                htmlFor="resume-upload"
+                className="block text-sm font-medium text-amber-100/85"
+              >
+                Choose a PDF file
+              </label>
+              <input
+                ref={resumeFileInput}
+                id="resume-upload"
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => setResumeFile(e.target.files?.[0] ?? null)}
+                className="block w-full text-sm text-amber-100/70 file:mr-4 file:rounded-full file:border-0 file:bg-amber-500/15 file:px-4 file:py-2 file:text-xs file:font-medium file:text-amber-100 hover:file:bg-amber-500/25"
+              />
+              {resumeFile && (
+                <p className="text-xs text-amber-200/55">
+                  {resumeFile.name} · {(resumeFile.size / 1024).toFixed(0)} KB
+                </p>
+              )}
+              <button
+                onClick={uploadResume}
+                disabled={uploadingResume || !resumeFile}
+                className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-5 py-2 text-xs font-medium text-[#16110e] hover:bg-amber-400 disabled:opacity-50"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {uploadingResume ? "Uploading…" : "Upload resume"}
+              </button>
+            </div>
+          </section>
         )}
       </div>
     </main>
