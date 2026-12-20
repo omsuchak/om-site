@@ -1,5 +1,5 @@
 {
-  "totalCreditsUsed": 10654,
+  "totalCreditsUsed": 11492,
   "entries": {
     "18441a007652c0da009b17ada363cace0b2183081062327831c7aca3af0eb7e0": {
       "filename": "welcome.mp3",
@@ -122,6 +122,14 @@
       "voiceKey": "south_asian_calm",
       "credits": 669,
       "generatedAt": "2026-12-20T03:48:35.254Z"
+    },
+    "bard:ghalib-hazaron-khwahishen": {
+      "hash": "9a0ca20f9e5b41d0",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "XdsGvqs0WNYckYVHuKnp",
+      "voiceKey": "south_asian_calm",
+      "credits": 838,
+      "generatedAt": "2026-12-20T03:49:33.348Z"
     }
   }
 }
