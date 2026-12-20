@@ -552,7 +552,7 @@ function BrandedPenCup() {
   return (
     <group
       position={[
-        isPortrait ? 0.85 : 2.18,
+        isPortrait ? 1.05 : 2.18,
         0.018,
         isPortrait ? -0.9 : -0.46,
       ]}
