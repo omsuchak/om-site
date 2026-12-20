@@ -249,8 +249,8 @@ export function MobileTurntableHome({
                 >
                   <div className="pointer-events-none absolute inset-y-0 left-1.5 w-[1px] bg-white/[0.08]" />
                   {/* Bauhaus geometric blocks */}
-                  <div aria-hidden="true" className="relative h-full w-full">
-                    <div className="absolute right-0 top-0.5 flex items-start gap-1">
+                  <div className="relative h-full w-full">
+                    <div aria-hidden="true" className="absolute right-0 top-0.5 flex items-start gap-1">
                       <span className="h-7 w-3.5 rounded-[1px] bg-[#d99b52]" />
                       <span className="mt-2 h-5 w-5 rounded-full bg-[#c85636]" />
                     </div>
@@ -258,7 +258,7 @@ export function MobileTurntableHome({
                       <span className="block font-serif text-[13.5px] font-medium leading-[1.12] tracking-[-0.01em] text-[#f2ebe0]">
                         Projects
                       </span>
-                      <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#b9c6d8]/75">
+                      <span aria-hidden="true" className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#b9c6d8]/75">
                         {projectsOpen ? "−" : "+3"}
                       </span>
                     </div>
