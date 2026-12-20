@@ -390,37 +390,41 @@ export function createBookSpineTexture(
   accentHex: string
 ): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 256;
+  canvas.width = 256;
+  canvas.height = 2048;
   const ctx = canvas.getContext("2d")!;
 
   ctx.fillStyle = bgHex;
-  ctx.fillRect(0, 0, 1024, 256);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-  for (let x = 0; x < 1024; x += 6) {
-    ctx.fillRect(x, 0, 2, 256);
+  for (let x = 0; x < canvas.width; x += 5) {
+    ctx.fillRect(x, 0, 1.5, canvas.height);
   }
   ctx.fillStyle = "rgba(0, 0, 0, 0.06)";
-  for (let y = 0; y < 256; y += 6) {
-    ctx.fillRect(0, y, 1024, 2);
+  for (let y = 0; y < canvas.height; y += 7) {
+    ctx.fillRect(0, y, canvas.width, 1.5);
   }
 
   ctx.fillStyle = accentHex;
-  ctx.fillRect(58, 0, 10, 256);
-  ctx.fillRect(78, 0, 4, 256);
-  ctx.fillRect(956, 0, 10, 256);
-  ctx.fillRect(942, 0, 4, 256);
+  ctx.fillRect(0, 84, canvas.width, 8);
+  ctx.fillRect(0, 106, canvas.width, 3);
+  ctx.fillRect(0, canvas.height - 92, canvas.width, 8);
+  ctx.fillRect(0, canvas.height - 109, canvas.width, 3);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = textHex;
-  ctx.font = "600 84px Georgia, 'Times New Roman', serif";
-  ctx.fillText(label, 512, 132);
+  ctx.fillStyle = accentHex;
+  ctx.font = "700 160px Georgia, 'Times New Roman', serif";
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(label, 0, 0, canvas.height - 320);
+  ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
   return tex;
 }
 
@@ -523,39 +527,74 @@ export function createSmallWindowCityTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-/**
- * Crisp icon badge texture for branded X and LinkedIn pens.
- */
-export function createPenBadgeTexture(
-  symbol: string,
-  bgHex: string,
-  fgHex: string
-): THREE.CanvasTexture {
+export function createPenBarrelLogoTexture(symbol: "x" | "in"): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 256;
+  canvas.width = 1024;
+  canvas.height = 2048;
   const ctx = canvas.getContext("2d")!;
 
-  ctx.fillStyle = bgHex;
-  ctx.beginPath();
-  ctx.arc(128, 128, 120, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.strokeStyle = "rgba(255,255,255,0.28)";
-  ctx.lineWidth = 8;
-  ctx.stroke();
-
-  ctx.fillStyle = fgHex;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font =
-    symbol === "in"
-      ? "800 120px -apple-system, BlinkMacSystemFont, sans-serif"
-      : "700 132px -apple-system, BlinkMacSystemFont, sans-serif";
-  ctx.fillText(symbol, 128, 136);
+  ctx.save();
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate(-Math.PI / 2);
+  if (symbol === "in") {
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "700 760px Arial, sans-serif";
+    ctx.save();
+    ctx.scale(0.58, 1.45);
+    ctx.fillText("in", 0, 0);
+    ctx.restore();
+  } else {
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 128;
+    ctx.lineCap = "butt";
+    ctx.lineJoin = "miter";
+    ctx.beginPath();
+    ctx.moveTo(-205, -480);
+    ctx.lineTo(205, 480);
+    ctx.moveTo(205, -480);
+    ctx.lineTo(-205, 480);
+    ctx.stroke();
+  }
+  ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
+  return tex;
+}
+
+export function createStickyNoteTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 1024;
+  const ctx = canvas.getContext("2d")!;
+
+  ctx.fillStyle = "#fff0a6";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "rgba(255, 255, 235, 0.18)";
+  for (let y = 0; y < canvas.height; y += 10) {
+    ctx.fillRect(0, y, canvas.width, 2);
+  }
+
+  ctx.save();
+  ctx.translate(160, 290);
+  ctx.rotate(-0.055);
+  ctx.fillStyle = "#173b67";
+  ctx.font = 'italic 178px "Comic Sans MS", "Segoe Print", cursive';
+  ctx.fillText("notes", 0, 0);
+  ctx.restore();
+
+  ctx.save();
+  ctx.fillStyle = "#1d416b";
+  ctx.font = 'italic 128px "Comic Sans MS", "Segoe Print", cursive';
+  ctx.fillText("ideas", 200, 455);
+  ctx.fillText("to do", 245, 610);
+  ctx.restore();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 16;
   return tex;
 }

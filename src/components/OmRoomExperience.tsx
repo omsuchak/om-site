@@ -123,7 +123,7 @@ export function OmRoomExperience() {
           setStickyOpen(true);
         }}
         onOpenPoem={() => router.push("/lists")}
-        onOpenEssays={() => router.push("/essays")}
+        onOpenEssays={() => router.push("/notebook")}
         onOpenBard={() => router.push("/bard")}
         onOpenWorldwatch={() => router.push("/worldwatch")}
         onOpenSegway={() => {
