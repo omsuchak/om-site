@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
-import { SITE_PROFILE } from "@/content/site";
 import { SegwayModal } from "./rooms/SegwayModal";
 import { StickyNoteModal } from "./rooms/StickyNoteModal";
 
@@ -107,21 +106,6 @@ export function OmRoomExperience() {
           setSegwayOpen(true);
         }}
       />
-
-      {/* Ultra-quiet top-left signature only — no top nav bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-6 sm:px-10 sm:py-7">
-        <div className="flex items-center gap-3">
-          <span className="h-2 w-2 rounded-full bg-amber-400 shadow-[0_0_12px_#ffaa3d]" />
-          <div>
-            <div className="font-serif text-lg tracking-wide text-amber-50/95">
-              {SITE_PROFILE.name}
-            </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-amber-100/45">
-              {SITE_PROFILE.location}
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* Spoken welcome subtitle toast */}
       <AnimatePresence>
