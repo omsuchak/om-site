@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { Html, RoundedBox } from "@react-three/drei";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { Html, RoundedBox, useAnimations, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { SITE_PROFILE } from "@/content/site";
 import {
@@ -21,6 +21,95 @@ interface DeskObjectsProps {
   onOpenBard: () => void;
   onOpenWorldwatch: () => void;
   onOpenSegway: () => void;
+}
+
+const CAT_ANIMATION_CYCLE = ["sleep", "idle", "act-cute"] as const;
+type CatAnimation = (typeof CAT_ANIMATION_CYCLE)[number];
+
+function DeskCat() {
+  const { size } = useThree();
+  const isPortrait = size.width / size.height < 0.75;
+  const { scene, animations } = useGLTF("/models/cat.glb");
+  const { actions, mixer } = useAnimations(animations, scene);
+  const animationRef = useRef<CatAnimation>("sleep");
+  const [hovered, setHovered] = useState(false);
+
+  const model = useMemo(() => {
+    scene.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+      }
+    });
+    scene.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(scene);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const modelSize = bounds.getSize(new THREE.Vector3());
+
+    return {
+      height: modelSize.y,
+      offset: new THREE.Vector3(-center.x, -bounds.min.y, -center.z),
+      scale: 0.98 / Math.max(modelSize.x, modelSize.z),
+    };
+  }, [scene]);
+
+  useEffect(() => {
+    const sleep = actions.sleep;
+    if (!sleep) return;
+    sleep.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+    return () => {
+      mixer.stopAllAction();
+    };
+  }, [actions, mixer]);
+
+  const cycleAnimation = (event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    const current = animationRef.current;
+    const currentIndex = CAT_ANIMATION_CYCLE.indexOf(current);
+    const next = CAT_ANIMATION_CYCLE[(currentIndex + 1) % CAT_ANIMATION_CYCLE.length];
+    const nextAction = actions[next];
+    if (!nextAction) return;
+
+    nextAction.reset().setLoop(THREE.LoopRepeat, Infinity).play();
+    actions[current]?.crossFadeTo(nextAction, 0.4, false);
+    animationRef.current = next;
+  };
+
+  return (
+    <group
+      position={[
+        isPortrait ? -0.95 : -2.1,
+        0.018,
+        isPortrait ? -0.96 : -0.82,
+      ]}
+      scale={model.scale * (isPortrait ? 1 : 1.6)}
+      onPointerOver={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={(event) => {
+        event.stopPropagation();
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={cycleAnimation}
+    >
+      <primitive object={scene} position={model.offset} />
+      {hovered && (
+        <Html
+          position={[0, model.height + 0.16, 0]}
+          center
+          distanceFactor={6.5}
+          style={{ pointerEvents: "none" }}
+        >
+          <div className="whitespace-nowrap rounded-full border border-white/25 bg-[#121820]/94 px-3 py-1 shadow-xl backdrop-blur-md">
+            <span className="text-[11px] font-medium text-white">Cat</span>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
 }
 
 /**
@@ -1056,6 +1145,7 @@ export function DeskObjects({
   return (
     <group>
       <MacBook isSpeaking={isSpeaking} onToggleSpeaker={onToggleSpeaker} />
+      <DeskCat />
       <ToyRobot onSelect={onOpenSegway} />
       <EssaysNotebook onSelect={onOpenEssays} />
       <BrandedPenCup />
