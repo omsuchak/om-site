@@ -944,7 +944,8 @@ function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
           topSheetY + softenedCurl * 0.055,
           z - softenedCurl * 0.04
         );
-        uvs.push(u, v);
+        // Rows run back-to-front, so flip v to keep the canvas upright for the viewer.
+        uvs.push(u, 1 - v);
       }
     }
 
