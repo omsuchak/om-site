@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Volume2, VolumeX } from "lucide-react";
+import { MobileTurntableHome } from "./MobileTurntableHome";
 import { SegwayModal } from "./rooms/SegwayModal";
 import { StickyNoteModal } from "./rooms/StickyNoteModal";
 
@@ -30,11 +31,20 @@ const RoomScene = dynamic(
 
 export function OmRoomExperience() {
   const router = useRouter();
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
   const [segwayOpen, setSegwayOpen] = useState(false);
   const [stickyOpen, setStickyOpen] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showSubtitle, setShowSubtitle] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
   const stopSpeech = useCallback(() => {
     if (audioRef.current) {
@@ -114,23 +124,48 @@ export function OmRoomExperience() {
   }, []);
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-[#ece5d8] select-none">
-      <RoomScene
-        isSpeaking={isSpeaking}
-        onToggleSpeaker={handleToggleSpeaker}
-        onOpenStickyNote={() => {
-          setSegwayOpen(false);
-          setStickyOpen(true);
-        }}
-        onOpenPoem={() => router.push("/lists")}
-        onOpenEssays={() => router.push("/notebook")}
-        onOpenBard={() => router.push("/bard")}
-        onOpenWorldwatch={() => router.push("/worldwatch")}
-        onOpenSegway={() => {
-          setStickyOpen(false);
-          setSegwayOpen(true);
-        }}
-      />
+    <main
+      className={
+        isMobile
+          ? "relative min-h-[100dvh] w-full bg-[#14110f]"
+          : "relative h-screen w-screen overflow-hidden bg-[#14110f] select-none"
+      }
+    >
+      {isMobile === true ? (
+        <MobileTurntableHome
+          isSpeaking={isSpeaking}
+          onToggleSpeaker={handleToggleSpeaker}
+          onOpenStickyNote={() => {
+            setSegwayOpen(false);
+            setStickyOpen(true);
+          }}
+          onOpenPoem={() => router.push("/lists")}
+          onOpenEssays={() => router.push("/notebook")}
+          onOpenBard={() => router.push("/bard")}
+          onOpenWorldwatch={() => router.push("/worldwatch")}
+          onOpenSegway={() => {
+            setStickyOpen(false);
+            setSegwayOpen(true);
+          }}
+        />
+      ) : isMobile === false ? (
+        <RoomScene
+          isSpeaking={isSpeaking}
+          onToggleSpeaker={handleToggleSpeaker}
+          onOpenStickyNote={() => {
+            setSegwayOpen(false);
+            setStickyOpen(true);
+          }}
+          onOpenPoem={() => router.push("/lists")}
+          onOpenEssays={() => router.push("/notebook")}
+          onOpenBard={() => router.push("/bard")}
+          onOpenWorldwatch={() => router.push("/worldwatch")}
+          onOpenSegway={() => {
+            setStickyOpen(false);
+            setSegwayOpen(true);
+          }}
+        />
+      ) : null}
 
       {/* Spoken welcome subtitle toast */}
       <AnimatePresence>
