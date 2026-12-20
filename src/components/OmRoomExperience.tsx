@@ -139,7 +139,7 @@ export function OmRoomExperience() {
     <main
       className={
         isMobile
-          ? "relative min-h-[100dvh] w-full bg-[#14110f]"
+          ? "relative min-h-[100dvh] w-full bg-[#efe8dc]"
           : "relative h-screen w-screen overflow-hidden bg-[#14110f] select-none"
       }
     >

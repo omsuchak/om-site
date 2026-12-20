@@ -1,8 +1,21 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { SITE_PROFILE } from "@/content/site";
+
+const MobileTurntable3D = dynamic(
+  () => import("./MobileTurntable3D").then((m) => m.MobileTurntable3D),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-[240px] w-full items-center justify-center">
+        <div className="h-32 w-32 animate-pulse rounded-full bg-[#d8cebe]/70" />
+      </div>
+    ),
+  }
+);
 
 interface MobileTurntableHomeProps {
   isSpeaking: boolean;
@@ -47,33 +60,18 @@ export function MobileTurntableHome({
   onOpenWorldwatch,
   onOpenSegway,
 }: MobileTurntableHomeProps) {
-  const sleeves = [
-    {
-      id: "thoughts",
-      catalog: "01",
-      title: "My Thoughts",
-      note: "Notebook & essays",
-      spineColor: "#c85636",
-      accentColor: "#e67e5d",
-      labelTint: "rgba(200, 86, 54, 0.14)",
-      onSelect: onOpenEssays,
-    },
-    {
-      id: "media",
-      catalog: "02",
-      title: "Favorite Media",
-      note: "Books, films & poems",
-      spineColor: "#245c44",
-      accentColor: "#4da37d",
-      labelTint: "rgba(36, 92, 68, 0.16)",
-      onSelect: onOpenPoem,
-    },
-  ];
+  const [projectsOpen, setProjectsOpen] = useState(false);
 
-  const projects = [
-    { id: "bard", label: "Bard", onSelect: onOpenBard },
-    { id: "worldwatch", label: "WorldWatch", onSelect: onOpenWorldwatch },
-    { id: "segway", label: "Segway", onSelect: onOpenSegway },
+  const projectTracks = [
+    { id: "bard", num: "A1", title: "Bard", note: "Poetry listening room", onSelect: onOpenBard },
+    {
+      id: "worldwatch",
+      num: "A2",
+      title: "WorldWatch",
+      note: "Live global cameras",
+      onSelect: onOpenWorldwatch,
+    },
+    { id: "segway", num: "A3", title: "Segway", note: "Hardware story", onSelect: onOpenSegway },
   ];
 
   const socials = [
@@ -84,214 +82,270 @@ export function MobileTurntableHome({
 
   return (
     <div
-      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-y-auto px-5 pb-7 pt-7 text-[#f2eadf]"
+      className="relative flex min-h-[100dvh] w-full flex-col justify-between overflow-x-hidden overflow-y-auto px-5 pb-7 pt-7 text-[#1f1a16]"
       style={{
         background:
-          "radial-gradient(ellipse 90% 50% at 50% 0%, #261e19 0%, #15110f 58%, #0f0c0a 100%)",
+          "linear-gradient(168deg, #f3ede2 0%, #ebe2d3 52%, #e3d8c6 100%)",
       }}
     >
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-        {/* Minimal header */}
+      {/* Soft morning window light dappling — Perfect Days sunlight */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 opacity-60"
+        style={{
+          background:
+            "radial-gradient(ellipse 75% 45% at 82% 8%, rgba(255, 250, 238, 0.85) 0%, rgba(255, 248, 232, 0) 70%)",
+        }}
+      />
+
+      <div className="relative z-10 mx-auto flex w-full max-w-md flex-col">
+        {/* Quiet Editorial Header */}
         <header className="flex items-baseline justify-between px-0.5">
-          <h1 className="font-serif text-[23px] font-medium tracking-[-0.015em] text-[#f5ede2]">
+          <h1 className="font-serif text-[25px] font-medium tracking-[-0.02em] text-[#1f1a16]">
             Om Suchak
           </h1>
-          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#a59685]">
-            {isSpeaking ? "Now playing" : "33⅓ RPM"}
-          </span>
+          <div className="flex items-center gap-1.5">
+            <span
+              className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                isSpeaking
+                  ? "bg-[#c44b2b] shadow-[0_0_8px_rgba(196,75,43,0.7)]"
+                  : "bg-[#9e9182]"
+              }`}
+            />
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#7a6e62]">
+              {isSpeaking ? "Playing" : "33⅓ RPM"}
+            </span>
+          </div>
         </header>
 
-        {/* Minimalist Walnut Turntable */}
-        <section aria-label="Welcome audio turntable">
+        {/* Real 3D Oiled-Walnut Turntable Hero */}
+        <section aria-label="Welcome audio turntable" className="mt-1">
           <button
             type="button"
             onClick={onToggleSpeaker}
             aria-label={isSpeaking ? "Pause welcome message" : "Play welcome message"}
-            className="group relative block w-full overflow-hidden rounded-[22px] border border-[#5a4230]/55 p-4 text-left shadow-[0_22px_50px_-14px_rgba(0,0,0,0.8)] transition active:scale-[0.992]"
-            style={{
-              background:
-                "linear-gradient(155deg, #523927 0%, #3a271a 46%, #291b12 100%)",
-            }}
+            className="group relative block w-full cursor-pointer text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8f6c47]/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#ebe2d3]"
           >
-            {/* Subtle walnut wood sheen */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-25"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(92deg, rgba(255,228,196,0.06) 0px, rgba(255,228,196,0.06) 2px, transparent 2px, transparent 11px)",
-              }}
-            />
-
-            {/* Top edge status row */}
-            <div className="relative z-10 mb-2 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`h-2 w-2 rounded-full transition-all duration-300 ${
-                    isSpeaking
-                      ? "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]"
-                      : "bg-[#8d7460]/60"
-                  }`}
-                />
-                <span className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-[#d6c2ad]/80">
-                  Side A · Welcome
-                </span>
-              </div>
-              <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#bfa78e]/70">
-                {isSpeaking ? "Tap to stop" : "Tap to play"}
-              </span>
-            </div>
-
-            {/* Platter + Tonearm deck */}
-            <div className="relative flex items-center justify-between gap-2 py-1">
-              {/* Platter well */}
-              <div className="relative mx-auto flex h-[196px] w-[196px] shrink-0 items-center justify-center rounded-full bg-[#120f0d] p-1.5 shadow-[inset_0_4px_14px_rgba(0,0,0,0.85),0_1px_0_rgba(255,232,205,0.12)]">
-                {/* Spinning 12" vinyl */}
-                <div
-                  className={`relative flex h-full w-full items-center justify-center rounded-full ${
-                    isSpeaking ? "animate-[spin_6s_linear_infinite]" : ""
-                  }`}
-                  style={{
-                    background:
-                      "conic-gradient(from 35deg, #151414 0deg, #272524 42deg, #100f0f 95deg, #1f1d1c 170deg, #0e0d0d 230deg, #292625 290deg, #151414 360deg)",
-                    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.06)",
-                  }}
-                >
-                  {/* Concentric vinyl grooves */}
-                  <div
-                    className="pointer-events-none absolute inset-[6px] rounded-full opacity-50"
-                    style={{
-                      backgroundImage:
-                        "repeating-radial-gradient(circle at center, rgba(255,255,255,0.06) 0px, rgba(255,255,255,0.06) 1px, transparent 1px, transparent 4px)",
-                    }}
-                  />
-
-                  {/* Center record label */}
-                  <div
-                    className="relative z-10 flex h-[76px] w-[76px] flex-col items-center justify-center rounded-full border border-[#8e3a23]/60 text-center shadow-inner"
-                    style={{
-                      background:
-                        "radial-gradient(circle at 35% 30%, #d96b45 0%, #b94a2b 70%, #8e351c 100%)",
-                    }}
-                  >
-                    <span className="font-mono text-[6.5px] uppercase tracking-[0.22em] text-[#fce7d8]/85">
-                      Om Suchak
-                    </span>
-                    <div className="my-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#1a1411] text-[#f5ede2] shadow-md">
-                      {isSpeaking ? (
-                        <Pause className="h-3 w-3 fill-current" />
-                      ) : (
-                        <Play className="ml-0.5 h-3 w-3 fill-current" />
-                      )}
-                    </div>
-                    <span className="font-mono text-[6px] uppercase tracking-[0.2em] text-[#fce7d8]/75">
-                      Intro
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Brushed-brass tonearm assembly */}
-              <div className="pointer-events-none relative mr-1 flex h-[188px] w-[54px] shrink-0 flex-col items-center">
-                {/* Pivot gimbal */}
-                <div className="relative mt-2 h-11 w-11 rounded-full border border-[#d6b78d]/35 bg-gradient-to-br from-[#3a312b] via-[#211c19] to-[#13100e] shadow-[0_6px_14px_rgba(0,0,0,0.65)]">
-                  <div className="absolute inset-2.5 rounded-full border border-[#d6b78d]/40 bg-gradient-to-br from-[#c7a676] to-[#7d623e]" />
-                  {/* Rotating arm */}
-                  <motion.div
-                    initial={false}
-                    animate={{ rotate: isSpeaking ? 24 : 3 }}
-                    transition={{ type: "spring", stiffness: 120, damping: 18 }}
-                    style={{ transformOrigin: "50% 0%" }}
-                    className="absolute left-1/2 top-1/2 -ml-[2.5px] h-[126px] w-[5px]"
-                  >
-                    <div className="h-[108px] w-full rounded-full bg-gradient-to-r from-[#8f744f] via-[#e4caa0] to-[#876b46] shadow-md" />
-                    {/* Headshell cartridge */}
-                    <div className="relative -left-[3.5px] -top-1 h-[22px] w-[12px] rotate-[16deg] rounded-[3px] border border-[#e3c79b]/40 bg-[#1a1614] shadow-lg">
-                      <div className="mx-auto mt-1 h-1 w-2 rounded-full bg-amber-300/75" />
-                    </div>
-                  </motion.div>
-                </div>
-
-                {/* Tonearm rest clip */}
-                <div className="mt-auto mb-5 h-3 w-5 rounded-full border border-[#c7a676]/25 bg-[#1b1512]/90 shadow-inner" />
-              </div>
+            <MobileTurntable3D isSpeaking={isSpeaking} />
+            <div className="mt-0.5 flex items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#7c6f61] transition-colors group-hover:text-[#1f1a16]">
+              <span>{isSpeaking ? "Tap turntable to pause" : "Tap turntable · Welcome"}</span>
             </div>
           </button>
         </section>
 
-        {/* Two Record Sleeves */}
-        <section aria-label="Record sleeves" className="flex flex-col gap-3">
-          {sleeves.map((sleeve) => (
-            <motion.button
-              key={sleeve.id}
-              type="button"
-              onClick={sleeve.onSelect}
-              whileTap={{ scale: 0.988 }}
-              className="group relative flex min-h-[70px] w-full items-stretch overflow-hidden rounded-[14px] border border-[#3a3028]/80 bg-[#1d1815]/95 pr-4 text-left shadow-[0_10px_24px_-12px_rgba(0,0,0,0.85)] transition-colors hover:border-[#5b4b3d]"
-            >
-              <div
-                className="flex w-11 shrink-0 flex-col items-center justify-center border-r border-black/35"
-                style={{
-                  background: `linear-gradient(180deg, ${sleeve.spineColor} 0%, #1d1714 170%)`,
-                }}
-              >
-                <span className="font-mono text-[11px] font-medium tracking-[0.12em] text-[#f7efe6]/90">
-                  {sleeve.catalog}
-                </span>
-              </div>
-
-              <div
-                className="relative flex flex-1 items-center justify-between gap-3 px-4 py-3"
-                style={{
-                  background: `linear-gradient(90deg, ${sleeve.labelTint} 0%, rgba(29,24,21,0) 65%)`,
-                }}
-              >
-                <div className="min-w-0">
-                  <div className="font-serif text-[18px] font-medium leading-tight text-[#f4ece1]">
-                    {sleeve.title}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[11px] tracking-[0.04em] text-[#a59685]">
-                    {sleeve.note}
-                  </div>
-                </div>
-
-                <div className="relative flex shrink-0 items-center gap-2">
-                  <div
-                    className="h-9 w-4 rounded-l-full border-y border-l border-white/10 bg-[#0d0c0c] shadow-inner transition-transform duration-200 group-active:translate-x-1"
-                    style={{
-                      boxShadow: `inset 2px 0 0 ${sleeve.accentColor}44`,
-                    }}
-                  />
-                  <ArrowUpRight className="h-4 w-4 text-[#9d8d7c] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#f2eadf]" />
-                </div>
-              </div>
-            </motion.button>
-          ))}
-        </section>
-
-        {/* Compact Projects Strip */}
-        <section aria-label="Projects" className="flex flex-col gap-2">
-          <span className="px-0.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#8d7f70]">
-            Projects
-          </span>
-          <div className="flex items-center gap-2">
-            {projects.map((project) => (
+        {/* 3 Vinyl Records on an Oiled-Walnut Display Ledge */}
+        <section aria-label="Record collection" className="mt-8">
+          <div className="relative px-1">
+            {/* Three 12" Album Jackets */}
+            <div className="grid grid-cols-3 items-end gap-3 px-1">
+              {/* Record 1 · My Thoughts (Japanese literary editorial cover) */}
               <motion.button
-                key={project.id}
                 type="button"
-                onClick={project.onSelect}
-                whileTap={{ scale: 0.97 }}
-                className="flex flex-auto items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-[#322922] bg-[#1a1512]/90 px-2.5 py-2.5 font-serif text-[13.5px] text-[#e7dccf] transition hover:border-[#5b4b3d] hover:text-white"
+                onClick={onOpenEssays}
+                whileHover={{ y: -5 }}
+                whileTap={{ y: -2, scale: 0.98 }}
+                className="group relative flex flex-col text-left focus:outline-none"
               >
-                <span>{project.label}</span>
-                <ArrowUpRight className="h-3 w-3 shrink-0 text-[#8f8070]" />
+                {/* Peeking black vinyl disc */}
+                <div
+                  aria-hidden="true"
+                  className="mx-auto -mb-2.5 h-3.5 w-[76%] rounded-t-full bg-gradient-to-b from-[#1a1817] via-[#2b2826] to-[#111010] shadow-sm transition-transform duration-300 group-hover:-translate-y-1.5"
+                />
+                {/* Square cardboard jacket */}
+                <div
+                  className="relative aspect-square w-full overflow-hidden rounded-[3px] border border-[#d6cbb9] p-2.5 shadow-[0_10px_20px_-6px_rgba(38,28,18,0.28),0_2px_4px_rgba(38,28,18,0.12)]"
+                  style={{
+                    background: "linear-gradient(155deg, #fbf7ef 0%, #efe6d7 100%)",
+                  }}
+                >
+                  {/* Subtle sleeve spine crease */}
+                  <div className="pointer-events-none absolute inset-y-0 left-1.5 w-[1px] bg-black/[0.06]" />
+                  {/* Vermilion sun motif */}
+                  <div className="relative h-full w-full">
+                    <div
+                      className="absolute right-1 top-1 h-9 w-9 rounded-full"
+                      style={{
+                        background: "radial-gradient(circle at 38% 35%, #d95d39 0%, #b84223 100%)",
+                      }}
+                    />
+                    <div className="absolute left-0 top-1.5 h-[1px] w-5 bg-[#2a241e]/35" />
+                    <div className="absolute bottom-0 left-0 right-0">
+                      <span className="block font-serif text-[13.5px] font-medium leading-[1.12] tracking-[-0.01em] text-[#1f1a16]">
+                        My
+                        <br />
+                        Thoughts
+                      </span>
+                    </div>
+                  </div>
+                </div>
               </motion.button>
-            ))}
+
+              {/* Record 2 · Favorite Media (ECM forest cloth & gold-foil cover) */}
+              <motion.button
+                type="button"
+                onClick={onOpenPoem}
+                whileHover={{ y: -5 }}
+                whileTap={{ y: -2, scale: 0.98 }}
+                className="group relative flex flex-col text-left focus:outline-none"
+              >
+                {/* Peeking black vinyl disc */}
+                <div
+                  aria-hidden="true"
+                  className="mx-auto -mb-2.5 h-3.5 w-[76%] rounded-t-full bg-gradient-to-b from-[#1a1817] via-[#2b2826] to-[#111010] shadow-sm transition-transform duration-300 group-hover:-translate-y-1.5"
+                />
+                {/* Square cardboard jacket */}
+                <div
+                  className="relative aspect-square w-full overflow-hidden rounded-[3px] border border-[#193026] p-2.5 shadow-[0_10px_20px_-6px_rgba(38,28,18,0.32),0_2px_4px_rgba(38,28,18,0.14)]"
+                  style={{
+                    background: "linear-gradient(155deg, #274b3c 0%, #193428 100%)",
+                  }}
+                >
+                  <div className="pointer-events-none absolute inset-y-0 left-1.5 w-[1px] bg-white/[0.08]" />
+                  {/* Concentric gold-foil rings */}
+                  <svg
+                    viewBox="0 0 80 80"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-2 -top-2 h-16 w-16 text-[#dec493]/55"
+                    fill="none"
+                  >
+                    <circle cx="48" cy="30" r="22" stroke="currentColor" strokeWidth="1" />
+                    <circle cx="48" cy="30" r="14" stroke="currentColor" strokeWidth="0.9" />
+                    <circle cx="48" cy="30" r="6" stroke="currentColor" strokeWidth="0.9" />
+                  </svg>
+                  <div className="relative flex h-full w-full items-end">
+                    <span className="block font-serif text-[13.5px] font-medium leading-[1.12] tracking-[-0.01em] text-[#f3eadc]">
+                      Favorite
+                      <br />
+                      Media
+                    </span>
+                  </div>
+                </div>
+              </motion.button>
+
+              {/* Record 3 · Projects (Blue Note / Bauhaus cobalt cover — pulls up to open tracklist) */}
+              <motion.button
+                type="button"
+                onClick={() => setProjectsOpen((open) => !open)}
+                aria-expanded={projectsOpen}
+                animate={{ y: projectsOpen ? -10 : 0 }}
+                whileHover={{ y: projectsOpen ? -12 : -5 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: "spring", stiffness: 280, damping: 24 }}
+                className="group relative flex flex-col text-left focus:outline-none"
+              >
+                {/* Peeking black vinyl disc — slides higher when Projects is open */}
+                <div
+                  aria-hidden="true"
+                  className={`mx-auto -mb-2.5 h-3.5 w-[76%] rounded-t-full bg-gradient-to-b from-[#1a1817] via-[#2b2826] to-[#111010] shadow-sm transition-transform duration-300 ${
+                    projectsOpen ? "-translate-y-2" : "group-hover:-translate-y-1.5"
+                  }`}
+                />
+                {/* Square cardboard jacket */}
+                <div
+                  className="relative aspect-square w-full overflow-hidden rounded-[3px] border border-[#1a283d] p-2.5 shadow-[0_10px_20px_-6px_rgba(24,30,42,0.35),0_2px_4px_rgba(24,30,42,0.16)]"
+                  style={{
+                    background: "linear-gradient(155deg, #243854 0%, #172538 100%)",
+                  }}
+                >
+                  <div className="pointer-events-none absolute inset-y-0 left-1.5 w-[1px] bg-white/[0.08]" />
+                  {/* Bauhaus geometric blocks */}
+                  <div aria-hidden="true" className="relative h-full w-full">
+                    <div className="absolute right-0 top-0.5 flex items-start gap-1">
+                      <span className="h-7 w-3.5 rounded-[1px] bg-[#d99b52]" />
+                      <span className="mt-2 h-5 w-5 rounded-full bg-[#c85636]" />
+                    </div>
+                    <div className="absolute bottom-0 left-0 right-0 flex items-end justify-between">
+                      <span className="block font-serif text-[13.5px] font-medium leading-[1.12] tracking-[-0.01em] text-[#f2ebe0]">
+                        Projects
+                      </span>
+                      <span className="font-mono text-[8px] uppercase tracking-[0.12em] text-[#b9c6d8]/75">
+                        {projectsOpen ? "−" : "+3"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </motion.button>
+            </div>
+
+            {/* Physical Oiled-Walnut Wall Record Ledge */}
+            <div className="relative -mt-[2px]">
+              {/* Top lip */}
+              <div
+                className="h-[5px] w-full rounded-t-[2px]"
+                style={{
+                  background: "linear-gradient(90deg, #7f593b 0%, #966c49 48%, #734f33 100%)",
+                }}
+              />
+              {/* Front wood fascia */}
+              <div
+                className="h-[11px] w-full rounded-b-[3px] shadow-[0_12px_18px_-4px_rgba(44,30,18,0.34),0_3px_6px_rgba(44,30,18,0.22)]"
+                style={{
+                  background: "linear-gradient(180deg, #5c3d25 0%, #462d1b 100%)",
+                }}
+              />
+            </div>
           </div>
+
+          {/* Expandable Cream-Paper Inner Sleeve (Projects Tracklist) */}
+          <AnimatePresence initial={false}>
+            {projectsOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0, y: -6 }}
+                animate={{ opacity: 1, height: "auto", y: 0 }}
+                exit={{ opacity: 0, height: 0, y: -6 }}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden px-2"
+              >
+                <div
+                  className="mt-4 rounded-[4px] border border-[#d6cbb9] px-4 py-3.5 shadow-[0_10px_24px_-12px_rgba(44,30,18,0.22)]"
+                  style={{
+                    background: "linear-gradient(180deg, #faf5eb 0%, #f3ebdc 100%)",
+                  }}
+                >
+                  <div className="mb-2 flex items-center justify-between border-b border-[#dfd4c3] pb-1.5">
+                    <span className="font-mono text-[9.5px] uppercase tracking-[0.22em] text-[#86796b]">
+                      Side B · Projects
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setProjectsOpen(false)}
+                      className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#9b8d7e] hover:text-[#1f1a16]"
+                    >
+                      Close
+                    </button>
+                  </div>
+
+                  <div className="divide-y divide-[#e6dccb]">
+                    {projectTracks.map((track) => (
+                      <button
+                        key={track.id}
+                        type="button"
+                        onClick={track.onSelect}
+                        className="group flex w-full items-baseline justify-between py-2.5 text-left transition-colors hover:text-[#9c3f24]"
+                      >
+                        <div className="flex items-baseline gap-3">
+                          <span className="font-mono text-[10px] text-[#968879]">
+                            {track.num}
+                          </span>
+                          <span className="font-serif text-[16px] text-[#1f1a16] group-hover:text-[#9c3f24]">
+                            {track.title}
+                          </span>
+                        </div>
+                        <span className="font-mono text-[10.5px] text-[#86796b]">
+                          {track.note}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
       </div>
 
-      {/* Simple 3-logo social footer */}
-      <footer className="mx-auto mt-6 flex w-full max-w-md items-center justify-center gap-7 border-t border-[#2a221c] pt-5">
+      {/* Quiet 3-logo social footer */}
+      <footer className="relative z-10 mx-auto mt-8 flex w-full max-w-md items-center justify-center gap-8 pt-4">
         {socials.map(({ label, href, Icon }) => (
           <a
             key={label}
@@ -299,9 +353,9 @@ export function MobileTurntableHome({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-[#a99a89] transition hover:bg-white/[0.05] hover:text-[#f5ede2] active:scale-95"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-[#6a5e52] transition hover:bg-black/[0.04] hover:text-[#1f1a16] active:scale-95"
           >
-            <Icon className="h-[19px] w-[19px]" />
+            <Icon className="h-[18px] w-[18px]" />
           </a>
         ))}
       </footer>
