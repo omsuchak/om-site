@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
 import { Html, RoundedBox, useTexture } from "@react-three/drei";
+import * as THREE from "three";
 import {
   createFramedPoemTexture,
   createLeatherMatTexture,
@@ -148,74 +150,156 @@ function ShelfPoemFrame({
 }
 
 /**
- * Terracotta potted plant on the floating shelf.
+ * Sculpted lathe-turned terracotta planter with properly rooted glossy botanical leaves
+ * emerging cleanly from the dark soil inside the pot.
  */
 function ShelfPlant({ position }: { position: [number, number, number] }) {
-  const leaves: Array<{
-    rot: [number, number, number];
-    pos: [number, number, number];
-    scale: [number, number, number];
-  }> = [
-    { pos: [0, 0.25, 0], rot: [0.22, 0.3, 0.14], scale: [0.11, 0.19, 0.024] },
-    { pos: [-0.075, 0.22, 0.03], rot: [0.35, -0.8, 0.45], scale: [0.1, 0.17, 0.024] },
-    { pos: [0.08, 0.23, 0.02], rot: [0.3, 0.9, -0.45], scale: [0.1, 0.17, 0.024] },
-    { pos: [-0.045, 0.21, -0.055], rot: [-0.4, -0.4, 0.25], scale: [0.09, 0.16, 0.024] },
-    { pos: [0.055, 0.23, -0.045], rot: [-0.35, 0.6, -0.3], scale: [0.09, 0.16, 0.024] },
-    { pos: [0, 0.29, 0.02], rot: [0.08, 0.1, 0], scale: [0.085, 0.16, 0.024] },
-  ];
+  const potGeo = useMemo(() => {
+    const pts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.095, 0.0),
+      new THREE.Vector2(0.118, 0.165),
+      new THREE.Vector2(0.132, 0.175),
+      new THREE.Vector2(0.132, 0.21),
+      new THREE.Vector2(0.112, 0.21),
+      new THREE.Vector2(0.105, 0.16),
+      new THREE.Vector2(0.0, 0.16),
+    ];
+    return new THREE.LatheGeometry(pts, 40);
+  }, []);
+
+  const fronds = useMemo(() => {
+    const specs: Array<{ rotY: number; lean: number; height: number; color: string }> = [
+      { rotY: 0.2, lean: 0.14, height: 0.34, color: "#1e5638" },
+      { rotY: 1.35, lean: 0.22, height: 0.3, color: "#2a6e48" },
+      { rotY: 2.5, lean: 0.18, height: 0.32, color: "#225e3d" },
+      { rotY: 3.7, lean: 0.24, height: 0.28, color: "#2e754d" },
+      { rotY: 4.9, lean: 0.16, height: 0.31, color: "#1d5235" },
+      { rotY: 5.7, lean: 0.09, height: 0.36, color: "#266843" },
+    ];
+    return specs.map((sp) => {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.155, 0),
+        new THREE.Vector3(sp.lean * 0.28, 0.155 + sp.height * 0.48, 0),
+        new THREE.Vector3(sp.lean * 0.72, 0.155 + sp.height * 0.85, 0),
+        new THREE.Vector3(sp.lean, 0.155 + sp.height, 0),
+      ]);
+      return {
+        ...sp,
+        stemGeo: new THREE.TubeGeometry(curve, 16, 0.008, 8, false),
+        tipPos: [sp.lean, 0.155 + sp.height, 0] as [number, number, number],
+      };
+    });
+  }, []);
 
   return (
     <group position={position}>
-      <mesh position={[0, 0.095, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.115, 0.088, 0.19, 28]} />
-        <meshStandardMaterial color="#b85d40" roughness={0.78} />
+      {/* Terracotta saucer */}
+      <mesh position={[0, 0.01, 0]} receiveShadow>
+        <cylinderGeometry args={[0.125, 0.105, 0.02, 36]} />
+        <meshStandardMaterial color="#a65238" roughness={0.82} />
       </mesh>
-      <mesh position={[0, 0.185, 0]} castShadow>
-        <cylinderGeometry args={[0.128, 0.12, 0.032, 28]} />
-        <meshStandardMaterial color="#c66849" roughness={0.74} />
+      {/* Lathe-turned hollow terracotta pot */}
+      <mesh geometry={potGeo} position={[0, 0.012, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#b85d40" roughness={0.76} />
       </mesh>
-      <mesh position={[0, 0.185, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.105, 22]} />
-        <meshStandardMaterial color="#2b1e16" roughness={0.95} />
+      {/* Recessed potting soil cleanly inside the pot */}
+      <mesh position={[0, 0.175, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[0.106, 28]} />
+        <meshStandardMaterial color="#241912" roughness={0.96} />
       </mesh>
-      {leaves.map((leaf, i) => (
-        <mesh key={i} position={leaf.pos} rotation={leaf.rot} scale={leaf.scale} castShadow>
-          <sphereGeometry args={[1, 16, 16]} />
-          <meshStandardMaterial
-            color={i % 2 === 0 ? "#2c6b45" : "#3f8559"}
-            roughness={0.38}
-          />
-        </mesh>
+      {/* Rooted curved botanical stems & tapered leaves */}
+      {fronds.map((f, i) => (
+        <group key={i} rotation={[0, f.rotY, 0]}>
+          <mesh geometry={f.stemGeo} castShadow>
+            <meshStandardMaterial color="#255939" roughness={0.6} />
+          </mesh>
+          <mesh
+            position={f.tipPos}
+            rotation={[0, 0, -0.45 - f.lean]}
+            scale={[0.048, 0.11, 0.012]}
+            castShadow
+          >
+            <sphereGeometry args={[1, 16, 16]} />
+            <meshPhysicalMaterial
+              color={f.color}
+              roughness={0.32}
+              clearcoat={0.45}
+              clearcoatRoughness={0.25}
+            />
+          </mesh>
+        </group>
       ))}
     </group>
   );
 }
 
 /**
- * Warm amber smoked-glass candle on the shelf casting intimate mood light.
+ * Warm amber smoked-glass candle on the shelf with an organic flickering flame.
  */
 function AmberCandle({ position }: { position: [number, number, number] }) {
+  const flameRef = useRef<THREE.Group>(null);
+  const lightRef = useRef<THREE.PointLight>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    const flicker =
+      Math.sin(t * 11.5) * 0.08 +
+      Math.sin(t * 19.3) * 0.05 +
+      Math.cos(t * 6.7) * 0.06;
+    if (flameRef.current) {
+      flameRef.current.scale.set(
+        1 - flicker * 0.35,
+        1 + flicker * 0.85,
+        1 - flicker * 0.35
+      );
+      flameRef.current.rotation.z = Math.sin(t * 7.2) * 0.09;
+    }
+    if (lightRef.current) {
+      lightRef.current.intensity = 1.65 + flicker * 2.1;
+    }
+  });
+
   return (
     <group position={position}>
+      {/* Smoked amber glass vessel */}
       <mesh position={[0, 0.075, 0]} castShadow>
-        <cylinderGeometry args={[0.068, 0.064, 0.15, 24]} />
+        <cylinderGeometry args={[0.068, 0.064, 0.15, 28]} />
         <meshPhysicalMaterial
           color="#a8561c"
           transparent
-          opacity={0.78}
+          opacity={0.76}
           roughness={0.12}
           clearcoat={1}
         />
       </mesh>
-      <mesh position={[0, 0.12, 0]}>
-        <sphereGeometry args={[0.022, 16, 16]} />
-        <meshBasicMaterial color="#ffdf9c" toneMapped={false} />
+      {/* Cream soy wax inside */}
+      <mesh position={[0, 0.055, 0]}>
+        <cylinderGeometry args={[0.058, 0.056, 0.1, 24]} />
+        <meshStandardMaterial color="#f0e2c8" roughness={0.65} />
       </mesh>
+      {/* Tiny charred wick */}
+      <mesh position={[0, 0.115, 0]}>
+        <cylinderGeometry args={[0.003, 0.003, 0.022, 8]} />
+        <meshStandardMaterial color="#1a1614" roughness={0.9} />
+      </mesh>
+      {/* Layered flickering teardrop flame */}
+      <group ref={flameRef} position={[0, 0.132, 0]}>
+        <mesh position={[0, 0.018, 0]} scale={[0.75, 1.45, 0.75]}>
+          <sphereGeometry args={[0.018, 14, 14]} />
+          <meshBasicMaterial color="#ff9d2e" transparent opacity={0.85} toneMapped={false} />
+        </mesh>
+        <mesh position={[0, 0.014, 0]} scale={[0.45, 1.05, 0.45]}>
+          <sphereGeometry args={[0.016, 12, 12]} />
+          <meshBasicMaterial color="#fff3c4" toneMapped={false} />
+        </mesh>
+      </group>
       <pointLight
-        position={[0, 0.22, 0.08]}
+        ref={lightRef}
+        position={[0, 0.24, 0.08]}
         color="#ffad52"
-        intensity={1.7}
-        distance={3.5}
+        intensity={1.65}
+        distance={3.6}
         decay={2}
       />
     </group>
@@ -246,23 +330,23 @@ export function StudyRoomEnvironment({
       </mesh>
 
       {/* ── SMALL RECESSED ARCHITECTURAL WINDOW TO THE LEFT OF THE WOOD PANELING ── */}
-      <group position={[-3.22, 1.52, -1.43]}>
-        {/* Outer matte-black architectural window surround */}
-        <RoundedBox args={[1.22, 1.72, 0.08]} radius={0.015} smoothness={3} castShadow receiveShadow>
+      <group position={[-3.22, 1.52, -1.44]}>
+        {/* Outer matte-black architectural window surround (no castShadow so no stray wall shadow lines) */}
+        <RoundedBox args={[1.22, 1.72, 0.06]} radius={0.015} smoothness={3} receiveShadow>
           <meshStandardMaterial color="#1a1d22" roughness={0.45} metalness={0.5} />
         </RoundedBox>
         {/* Recessed twilight city panorama */}
-        <mesh position={[0, 0, 0.042]}>
+        <mesh position={[0, 0, 0.032]}>
           <planeGeometry args={[1.08, 1.58]} />
           <meshBasicMaterial map={windowCityTex} toneMapped={false} />
         </mesh>
         {/* Slim dark-steel cross mullion */}
-        <mesh position={[0, 0.08, 0.048]}>
-          <boxGeometry args={[1.1, 0.028, 0.02]} />
+        <mesh position={[0, 0.08, 0.038]}>
+          <boxGeometry args={[1.1, 0.028, 0.018]} />
           <meshStandardMaterial color="#1a1d22" roughness={0.45} metalness={0.5} />
         </mesh>
         {/* Subtle walnut window sill ledge */}
-        <RoundedBox args={[1.3, 0.055, 0.18]} radius={0.012} smoothness={3} position={[0, -0.88, 0.05]} castShadow receiveShadow>
+        <RoundedBox args={[1.3, 0.055, 0.16]} radius={0.012} smoothness={3} position={[0, -0.88, 0.04]} receiveShadow>
           <meshStandardMaterial map={walnut.map} roughness={0.45} />
         </RoundedBox>
         {/* Cool blue-hour bounce light spilling softly from the window */}
@@ -364,13 +448,13 @@ export function StudyRoomEnvironment({
         <AmberCandle position={[-1.78, 0.045, 0.04]} />
       </group>
 
-      {/* ── RICH OILED-WALNUT DESK & STITCHED CHARCOAL LEATHER MAT ── */}
+      {/* ── RICH OILED-WALNUT DESK (FLUSH AGAINST BACK WALL) & STITCHED CHARCOAL LEATHER MAT ── */}
       <group position={[0, 0, 0]}>
         <RoundedBox
-          args={[6.2, 0.14, 2.6]}
+          args={[6.6, 0.14, 2.94]}
           radius={0.03}
           smoothness={4}
-          position={[0, -0.07, 0.05]}
+          position={[0, -0.07, 0.0]}
           receiveShadow
           castShadow
         >

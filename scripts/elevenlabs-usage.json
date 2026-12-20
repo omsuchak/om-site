@@ -1,5 +1,5 @@
 {
-  "totalCreditsUsed": 186,
+  "totalCreditsUsed": 5822,
   "entries": {
     "18441a007652c0da009b17ada363cace0b2183081062327831c7aca3af0eb7e0": {
       "filename": "welcome.mp3",
@@ -18,6 +18,78 @@
       "chars": 109,
       "credits": 109,
       "generatedAt": "2026-12-20T01:04:42.096Z"
+    },
+    "bard:kabir-where-dost-thou-seek-me": {
+      "hash": "350d147ae0faa00a",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "kuppy065OM0gdJCuLnhd",
+      "voiceKey": "indian_gentle",
+      "credits": 359,
+      "generatedAt": "2026-12-20T03:17:32.150Z"
+    },
+    "bard:kabir-between-the-poles": {
+      "hash": "4ce1a39ca110dbda",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "qdIY0qopatSZG5w9Uv0M",
+      "voiceKey": "indian_female",
+      "credits": 437,
+      "generatedAt": "2026-12-20T03:17:34.421Z"
+    },
+    "bard:rumi-song-of-the-reed": {
+      "hash": "1128851d760125c1",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "A61IUh0giTaWzZ84XQwV",
+      "voiceKey": "persian_narrator",
+      "credits": 406,
+      "generatedAt": "2026-12-20T03:17:35.710Z"
+    },
+    "bard:wordsworth-daffodils": {
+      "hash": "b73b98eb41fb08b5",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceKey": "british_storyteller",
+      "credits": 821,
+      "generatedAt": "2026-12-20T03:17:39.963Z"
+    },
+    "bard:yeats-when-you-are-old": {
+      "hash": "5b9aeab5e0ce48b3",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "pFZP5JQG7iQjIQuC4Bku",
+      "voiceKey": "british_velvet",
+      "credits": 525,
+      "generatedAt": "2026-12-20T03:17:43.003Z"
+    },
+    "bard:housman-into-my-heart": {
+      "hash": "472f51d28c9fccd0",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "voiceKey": "british_steady",
+      "credits": 249,
+      "generatedAt": "2026-12-20T03:17:44.445Z"
+    },
+    "bard:tagore-where-the-mind": {
+      "hash": "d69d95b875204446",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "XdsGvqs0WNYckYVHuKnp",
+      "voiceKey": "south_asian_calm",
+      "credits": 507,
+      "generatedAt": "2026-12-20T03:17:47.136Z"
+    },
+    "bard:kipling-if": {
+      "hash": "cf617d8c62bbbd8d",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceKey": "british_storyteller",
+      "credits": 1467,
+      "generatedAt": "2026-12-20T03:17:54.000Z"
+    },
+    "bard:baudelaire-be-drunk": {
+      "hash": "bcb7b02c52a30e5b",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "voiceKey": "deep_baritone",
+      "credits": 865,
+      "generatedAt": "2026-12-20T03:17:59.946Z"
     }
   }
 }

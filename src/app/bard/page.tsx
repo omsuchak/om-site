@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { BardListeningRoom } from "@/components/bard/BardListeningRoom";
+import { BardExperience } from "@/components/bard/BardExperience";
 
 export const metadata = {
   title: "Bard — Om Suchak",
@@ -43,7 +43,7 @@ export default function BardPage() {
           Bard
         </h1>
 
-        <BardListeningRoom />
+        <BardExperience />
       </div>
     </main>
   );
