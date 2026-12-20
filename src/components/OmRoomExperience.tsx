@@ -37,6 +37,14 @@ export function OmRoomExperience() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [showSubtitle, setShowSubtitle] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const mobileHomeRef = useRef<HTMLDivElement | null>(null);
+  const modalOpen = segwayOpen || stickyOpen;
+
+  useEffect(() => {
+    const el = mobileHomeRef.current;
+    if (!el) return;
+    el.inert = modalOpen;
+  }, [modalOpen, isMobile]);
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 767px)");
@@ -136,22 +144,24 @@ export function OmRoomExperience() {
       }
     >
       {isMobile === true ? (
-        <MobileTurntableHome
-          isSpeaking={isSpeaking}
-          onToggleSpeaker={handleToggleSpeaker}
-          onOpenStickyNote={() => {
-            setSegwayOpen(false);
-            setStickyOpen(true);
-          }}
-          onOpenPoem={() => router.push("/lists")}
-          onOpenEssays={() => router.push("/notebook")}
-          onOpenBard={() => router.push("/bard")}
-          onOpenWorldwatch={() => router.push("/worldwatch")}
-          onOpenSegway={() => {
-            setStickyOpen(false);
-            setSegwayOpen(true);
-          }}
-        />
+        <div ref={mobileHomeRef} aria-hidden={modalOpen}>
+          <MobileTurntableHome
+            isSpeaking={isSpeaking}
+            onToggleSpeaker={handleToggleSpeaker}
+            onOpenStickyNote={() => {
+              setSegwayOpen(false);
+              setStickyOpen(true);
+            }}
+            onOpenPoem={() => router.push("/lists")}
+            onOpenEssays={() => router.push("/notebook")}
+            onOpenBard={() => router.push("/bard")}
+            onOpenWorldwatch={() => router.push("/worldwatch")}
+            onOpenSegway={() => {
+              setStickyOpen(false);
+              setSegwayOpen(true);
+            }}
+          />
+        </div>
       ) : isMobile === false ? (
         <RoomScene
           isSpeaking={isSpeaking}
