@@ -1,5 +1,5 @@
 {
-  "totalCreditsUsed": 5822,
+  "totalCreditsUsed": 9985,
   "entries": {
     "18441a007652c0da009b17ada363cace0b2183081062327831c7aca3af0eb7e0": {
       "filename": "welcome.mp3",
@@ -90,6 +90,30 @@
       "voiceKey": "deep_baritone",
       "credits": 865,
       "generatedAt": "2026-12-20T03:17:59.946Z"
+    },
+    "bard:tennyson-ulysses": {
+      "hash": "e46c6ec3f1e7e547",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "JBFqnCBsd6RMkjVDRZzb",
+      "voiceKey": "british_storyteller",
+      "credits": 2985,
+      "generatedAt": "2026-12-20T03:42:16.797Z"
+    },
+    "bard:pope-ode-on-solitude": {
+      "hash": "3f38a3721e29058f",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "onwK4e9ZLuTAKqWW03F9",
+      "voiceKey": "british_steady",
+      "credits": 641,
+      "generatedAt": "2026-12-20T03:42:20.773Z"
+    },
+    "bard:cummings-i-like-my-body": {
+      "hash": "f72df92a50fcb617",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "nPczCjzI2devNBz1zQrb",
+      "voiceKey": "deep_baritone",
+      "credits": 537,
+      "generatedAt": "2026-12-20T03:42:24.360Z"
     }
   }
 }
