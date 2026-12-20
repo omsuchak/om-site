@@ -6,6 +6,8 @@ export interface BardPoem {
   voice: "nocturne" | "lyric" | "orator";
   mood: string;
   audioUrl?: string;
+  /** BCP 47 tag for non-English text, e.g. "hi" for Devanagari Hindustani. */
+  lang?: string;
   text: string;
 }
 
@@ -355,6 +357,7 @@ of under me you so quite new`,
   },
   {
     id: "ghalib-dil-e-nadaan",
+    lang: "hi",
     title: "Dil-e-Nadaan Tujhe Hua Kya Hai",
     author: "Mirza Ghalib",
     year: "19th c.",
@@ -395,6 +398,7 @@ of under me you so quite new`,
   },
   {
     id: "ghalib-hazaron-khwahishen",
+    lang: "hi",
     title: "Hazaron Khwahishen Aisi",
     author: "Mirza Ghalib",
     year: "19th c.",

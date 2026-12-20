@@ -120,7 +120,10 @@ export function BardListeningRoom() {
             </div>
           </div>
 
-          <div className="mt-8 space-y-5 border-t border-amber-200/12 pt-7 font-serif text-[17px] leading-[1.85] text-amber-50/90">
+          <div
+            lang={selected.lang}
+            className="mt-8 space-y-5 border-t border-amber-200/12 pt-7 font-serif text-[17px] leading-[1.85] text-amber-50/90"
+          >
             {stanzas.map((stanza, idx) => (
               <p key={idx} className="space-y-0.5">
                 {stanza.split("\n").map((line, lIdx) => (
