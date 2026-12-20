@@ -78,12 +78,12 @@ function DeskCat() {
   return (
     <group
       position={[
-        isPortrait ? -0.25 : -2.5,
-        0.018,
-        isPortrait ? -0.96 : -0.65,
+        isPortrait ? -0.77 : -2.5,
+        isPortrait ? 1.605 : 0.018,
+        isPortrait ? -1.13 : -0.65,
       ]}
       rotation={[0, isPortrait ? 0 : Math.PI / 4, 0]}
-      scale={model.scale * (isPortrait ? 1.7 : 1.4)}
+      scale={model.scale * (isPortrait ? 0.46 : 1.4)}
       onPointerOver={(event) => {
         event.stopPropagation();
         setHovered(true);
@@ -930,7 +930,7 @@ function ProjectBookStack({
   const isPortrait = size.width / size.height < 0.75;
 
   return (
-    <group position={[isPortrait ? 0.6 : 0, 0, 0]}>
+    <group position={[isPortrait ? 0.75 : 0, 0, 0]}>
       <HardcoverBook
         label=""
         subtitle=""
