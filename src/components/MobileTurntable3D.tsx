@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { Component, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
 import * as THREE from "three";
@@ -311,67 +311,138 @@ function TurntableRig({ isSpeaking }: { isSpeaking: boolean }) {
   );
 }
 
-export function MobileTurntable3D({ isSpeaking }: MobileTurntable3DProps) {
+function TurntableFallback({ isSpeaking }: { isSpeaking: boolean }) {
   return (
-    <div className="relative h-[256px] w-full">
-      <Canvas
-        shadows
-        dpr={[1, 2]}
-        camera={{ position: [0.14, 4.05, 3.75], fov: 32 }}
-        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+    <div className="flex h-[256px] w-full items-center justify-center px-3">
+      <div
+        className="relative flex h-[196px] w-[280px] items-center justify-between rounded-[14px] border border-[#5a3d26]/60 px-5 shadow-[0_16px_32px_-12px_rgba(44,30,18,0.45)]"
+        style={{
+          background: "linear-gradient(155deg, #6a472d 0%, #4e331f 100%)",
+        }}
       >
-        {/* Warm morning sunlight — Perfect Days palette */}
-        <ambientLight intensity={0.82} color="#fff7ec" />
-        <directionalLight
-          position={[4.2, 6.4, 3.6]}
-          intensity={2.2}
-          color="#fff1dc"
-          castShadow
-          shadow-mapSize-width={1024}
-          shadow-mapSize-height={1024}
-          shadow-bias={-0.0004}
-        />
-        <directionalLight position={[-3.5, 3.2, -2.5]} intensity={0.6} color="#e7edf5" />
-
-        {/* Procedural studio lightformers — zero external HDR network fetch */}
-        <Environment resolution={256}>
-          <Lightformer
-            form="rect"
-            intensity={2.2}
-            color="#fff6e6"
-            position={[3, 4, 2]}
-            scale={[6, 4, 1]}
-            target={[0, 0, 0]}
+        <div
+          className={`flex h-[150px] w-[150px] items-center justify-center rounded-full border border-white/15 bg-[#121110] shadow-inner ${
+            isSpeaking ? "animate-[spin_6s_linear_infinite]" : ""
+          }`}
+        >
+          <div className="flex h-[54px] w-[54px] items-center justify-center rounded-full bg-[#c44b2b] text-[7px] font-mono uppercase tracking-[0.14em] text-[#faf0e2]">
+            Om
+          </div>
+        </div>
+        <div className="relative mr-2 h-[142px] w-[36px]">
+          <div className="mx-auto mt-1 h-7 w-7 rounded-full border border-[#d6b989]/60 bg-[#23201e]" />
+          <div
+            className={`mx-auto -mt-2 h-[96px] w-[4px] origin-top rounded-full bg-[#d6b989] transition-transform duration-300 ${
+              isSpeaking ? "rotate-[18deg]" : "rotate-[2deg]"
+            }`}
           />
-          <Lightformer
-            form="rect"
-            intensity={1.1}
-            color="#e3ecf7"
-            position={[-4, 3, -2]}
-            scale={[5, 3, 1]}
-            target={[0, 0, 0]}
-          />
-          <Lightformer
-            form="ring"
-            intensity={0.9}
-            color="#f7e2c4"
-            position={[0, 5, 0]}
-            rotation={[Math.PI / 2, 0, 0]}
-            scale={[5, 5, 1]}
-          />
-        </Environment>
-
-        <TurntableRig isSpeaking={isSpeaking} />
-
-        <ContactShadows
-          position={[0, -0.25, 0]}
-          opacity={0.34}
-          scale={7.2}
-          blur={2.2}
-          far={1.8}
-          color="#2c2117"
-        />
-      </Canvas>
+        </div>
+      </div>
     </div>
+  );
+}
+
+class TurntableErrorBoundary extends Component<
+  { fallback: ReactNode; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
+    }
+    return this.props.children;
+  }
+}
+
+function hasWebGL2Support(): boolean {
+  if (typeof document === "undefined") return false;
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2"));
+  } catch {
+    return false;
+  }
+}
+
+export function MobileTurntable3D({ isSpeaking }: MobileTurntable3DProps) {
+  const [webglReady, setWebglReady] = useState<boolean>(() => hasWebGL2Support());
+
+  useEffect(() => {
+    setWebglReady(hasWebGL2Support());
+  }, []);
+
+  if (!webglReady) {
+    return <TurntableFallback isSpeaking={isSpeaking} />;
+  }
+
+  return (
+    <TurntableErrorBoundary fallback={<TurntableFallback isSpeaking={isSpeaking} />}>
+      <div className="relative h-[256px] w-full">
+        <Canvas
+          shadows
+          dpr={[1, 2]}
+          camera={{ position: [0.14, 4.05, 3.75], fov: 32 }}
+          gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+        >
+          {/* Warm morning sunlight — Perfect Days palette */}
+          <ambientLight intensity={0.82} color="#fff7ec" />
+          <directionalLight
+            position={[4.2, 6.4, 3.6]}
+            intensity={2.2}
+            color="#fff1dc"
+            castShadow
+            shadow-mapSize-width={1024}
+            shadow-mapSize-height={1024}
+            shadow-bias={-0.0004}
+          />
+          <directionalLight position={[-3.5, 3.2, -2.5]} intensity={0.6} color="#e7edf5" />
+
+          {/* Procedural studio lightformers — zero external HDR network fetch */}
+          <Environment resolution={256}>
+            <Lightformer
+              form="rect"
+              intensity={2.2}
+              color="#fff6e6"
+              position={[3, 4, 2]}
+              scale={[6, 4, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={1.1}
+              color="#e3ecf7"
+              position={[-4, 3, -2]}
+              scale={[5, 3, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="ring"
+              intensity={0.9}
+              color="#f7e2c4"
+              position={[0, 5, 0]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={[5, 5, 1]}
+            />
+          </Environment>
+
+          <TurntableRig isSpeaking={isSpeaking} />
+
+          <ContactShadows
+            position={[0, -0.25, 0]}
+            opacity={0.34}
+            scale={7.2}
+            blur={2.2}
+            far={1.8}
+            color="#2c2117"
+          />
+        </Canvas>
+      </div>
+    </TurntableErrorBoundary>
   );
 }
