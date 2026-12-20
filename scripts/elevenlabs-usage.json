@@ -1,5 +1,5 @@
 {
-  "totalCreditsUsed": 9985,
+  "totalCreditsUsed": 10654,
   "entries": {
     "18441a007652c0da009b17ada363cace0b2183081062327831c7aca3af0eb7e0": {
       "filename": "welcome.mp3",
@@ -114,6 +114,14 @@
       "voiceKey": "deep_baritone",
       "credits": 537,
       "generatedAt": "2026-12-20T03:42:24.360Z"
+    },
+    "bard:ghalib-dil-e-nadaan": {
+      "hash": "61ab5340fa5c4498",
+      "modelId": "eleven_multilingual_v2",
+      "voiceId": "XdsGvqs0WNYckYVHuKnp",
+      "voiceKey": "south_asian_calm",
+      "credits": 669,
+      "generatedAt": "2026-12-20T03:48:35.254Z"
     }
   }
 }
