@@ -31,6 +31,9 @@ function RoomCameraRig() {
 }
 
 interface RoomSceneProps {
+  isSpeaking: boolean;
+  onToggleSpeaker: () => void;
+  onOpenStickyNote: () => void;
   onOpenEssays: () => void;
   onOpenBard: () => void;
   onOpenWorldwatch: () => void;
@@ -38,6 +41,9 @@ interface RoomSceneProps {
 }
 
 export function RoomScene({
+  isSpeaking,
+  onToggleSpeaker,
+  onOpenStickyNote,
   onOpenEssays,
   onOpenBard,
   onOpenWorldwatch,
@@ -75,6 +81,9 @@ export function RoomScene({
         <Suspense fallback={null}>
           <StudyRoomEnvironment />
           <DeskObjects
+            isSpeaking={isSpeaking}
+            onToggleSpeaker={onToggleSpeaker}
+            onOpenStickyNote={onOpenStickyNote}
             onOpenEssays={onOpenEssays}
             onOpenBard={onOpenBard}
             onOpenWorldwatch={onOpenWorldwatch}

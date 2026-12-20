@@ -12,6 +12,9 @@ import {
 } from "./roomTextures";
 
 interface DeskObjectsProps {
+  isSpeaking: boolean;
+  onToggleSpeaker: () => void;
+  onOpenStickyNote: () => void;
   onOpenEssays: () => void;
   onOpenBard: () => void;
   onOpenWorldwatch: () => void;
@@ -618,7 +621,185 @@ function ProjectBookStack({
   );
 }
 
+/**
+ * Sleek Braun / Teenage Engineering inspired tabletop speaker with a glowing
+ * amber Play button that speaks Om's welcome greeting.
+ */
+function DeskSpeaker({
+  isSpeaking,
+  onToggle,
+}: {
+  isSpeaking: boolean;
+  onToggle: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const pulseRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (!pulseRef.current) return;
+    const s = isSpeaking ? 1 + 0.14 * Math.sin(clock.getElapsedTime() * 8) : 1;
+    pulseRef.current.scale.set(s, s, 1);
+  });
+
+  return (
+    <group
+      position={[-1.18, 0.016, -0.48]}
+      rotation={[0, 0.24, 0]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
+    >
+      {/* Brushed dark-walnut & anodized aluminum enclosure */}
+      <RoundedBox args={[0.56, 0.32, 0.26]} radius={0.045} smoothness={4} position={[0, 0.16, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#2b2420" roughness={0.4} metalness={0.35} />
+      </RoundedBox>
+      {/* Warm brushed champagne-brass front bezel & top trim */}
+      <RoundedBox args={[0.51, 0.27, 0.016]} radius={0.03} smoothness={3} position={[0, 0.16, 0.125]}>
+        <meshStandardMaterial color="#3c332d" roughness={0.45} metalness={0.4} />
+      </RoundedBox>
+      <RoundedBox args={[0.5, 0.018, 0.21]} radius={0.01} smoothness={3} position={[0, 0.325, 0]}>
+        <meshStandardMaterial color="#d4a156" roughness={0.28} metalness={0.85} />
+      </RoundedBox>
+
+      {/* Left & Right acoustic speaker drivers */}
+      {[-0.14, 0.14].map((sx, i) => (
+        <group key={i} position={[sx, 0.155, 0.132]}>
+          <mesh>
+            <circleGeometry args={[0.105, 28]} />
+            <meshStandardMaterial color="#101114" roughness={0.85} />
+          </mesh>
+          <mesh position={[0, 0, 0.002]}>
+            <ringGeometry args={[0.088, 0.102, 28]} />
+            <meshStandardMaterial color="#423b36" roughness={0.4} metalness={0.7} />
+          </mesh>
+          <mesh position={[0, 0, 0.004]}>
+            <circleGeometry args={[0.036, 20]} />
+            <meshStandardMaterial color="#2a2624" roughness={0.35} metalness={0.6} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Tactile glowing amber Play button right in the center-top */}
+      <group position={[0, 0.35, 0.02]}>
+        <mesh>
+          <cylinderGeometry args={[0.056, 0.06, 0.032, 24]} />
+          <meshStandardMaterial
+            color={hovered || isSpeaking ? "#ffaa3d" : "#d9771c"}
+            emissive="#ff962c"
+            emissiveIntensity={isSpeaking ? 1.4 : hovered ? 0.9 : 0.35}
+            roughness={0.3}
+          />
+        </mesh>
+        {/* Crisp Play triangle icon on button */}
+        <mesh ref={pulseRef} position={[0.004, 0.018, 0]} rotation={[-Math.PI / 2, 0, -Math.PI / 2]}>
+          <circleGeometry args={[0.026, 3]} />
+          <meshBasicMaterial color="#fff8e8" toneMapped={false} />
+        </mesh>
+      </group>
+
+      {hovered && (
+        <Html position={[0, 0.56, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+          <div className="whitespace-nowrap rounded-full border border-amber-300/40 bg-[#140b08]/92 px-3 py-1 shadow-xl backdrop-blur-md">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
+              <span className="font-medium text-amber-50">
+                {isSpeaking ? "Playing..." : "Play welcome"}
+              </span>
+            </div>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+/**
+ * Tactile warm marigold sticky note pad on the desk — clicks to leave Om a note.
+ */
+function StickyNotesPad({ onSelect }: { onSelect: () => void }) {
+  const [hovered, setHovered] = useState(false);
+  const topSheetRef = useRef<THREE.Mesh>(null);
+
+  useFrame((_, delta) => {
+    if (!topSheetRef.current) return;
+    const t = Math.min(1, delta * 9);
+    const targetRotX = hovered ? -0.14 : -0.03;
+    const targetY = hovered ? 0.072 : 0.056;
+    topSheetRef.current.rotation.x = THREE.MathUtils.lerp(topSheetRef.current.rotation.x, targetRotX, t);
+    topSheetRef.current.position.y = THREE.MathUtils.lerp(topSheetRef.current.position.y, targetY, t);
+  });
+
+  return (
+    <group
+      position={[2.04, 0.016, 0.54]}
+      rotation={[0, -0.22, 0]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={(e) => {
+        e.stopPropagation();
+        setHovered(false);
+        document.body.style.cursor = "auto";
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
+    >
+      {/* Main stack of warm marigold sticky notes */}
+      <RoundedBox args={[0.46, 0.052, 0.46]} radius={0.008} smoothness={2} position={[0, 0.026, 0]} castShadow receiveShadow>
+        <meshStandardMaterial color="#e8b838" roughness={0.78} />
+      </RoundedBox>
+
+      {/* Slightly lifted top sticky note sheet */}
+      <mesh ref={topSheetRef} position={[0, 0.056, 0]} rotation={[-0.03, 0, 0]} castShadow>
+        <boxGeometry args={[0.46, 0.006, 0.46]} />
+        <meshStandardMaterial
+          color={hovered ? "#ffda63" : "#f5c847"}
+          roughness={0.72}
+        />
+      </mesh>
+
+      {/* Subtle scribbled note lines on top sheet */}
+      {[-0.09, 0.0, 0.09].map((lz, i) => (
+        <mesh key={i} position={[-0.03 + i * 0.01, 0.064, lz]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.28 - i * 0.04, 0.014]} />
+          <meshBasicMaterial color="#785414" transparent opacity={0.45} />
+        </mesh>
+      ))}
+
+      {hovered && (
+        <Html position={[0, 0.3, 0]} center distanceFactor={6.5} style={{ pointerEvents: "none" }}>
+          <div className="whitespace-nowrap rounded-full border border-amber-300/45 bg-[#140b08]/92 px-3 py-1 shadow-xl backdrop-blur-md">
+            <div className="flex items-center gap-1.5 text-[11px]">
+              <span className="h-1.5 w-1.5 rounded-full bg-yellow-300" />
+              <span className="font-medium text-amber-50">Sticky Notes</span>
+              <span className="text-amber-200/60">· Write to Om</span>
+            </div>
+          </div>
+        </Html>
+      )}
+    </group>
+  );
+}
+
 export function DeskObjects({
+  isSpeaking,
+  onToggleSpeaker,
+  onOpenStickyNote,
   onOpenEssays,
   onOpenBard,
   onOpenWorldwatch,
@@ -627,9 +808,11 @@ export function DeskObjects({
   return (
     <group>
       <MacBook />
+      <DeskSpeaker isSpeaking={isSpeaking} onToggle={onToggleSpeaker} />
       <ToyRobot onSelect={onOpenSegway} />
       <EssaysNotebook onSelect={onOpenEssays} />
       <BrandedPenCup />
+      <StickyNotesPad onSelect={onOpenStickyNote} />
       <ProjectBookStack onOpenBard={onOpenBard} onOpenWorldwatch={onOpenWorldwatch} />
     </group>
   );
