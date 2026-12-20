@@ -18,6 +18,15 @@ const MOBILE_FOV = 38;
 const MOBILE_MIN_ASPECT = 360 / 820;
 const MOBILE_HALF_HFOV = Math.atan(Math.tan(THREE.MathUtils.degToRad(MOBILE_FOV / 2)) * MOBILE_MIN_ASPECT);
 
+// Desktop framing was composed at 16:10; squarer landscape windows widen the FOV to keep the same horizontal view.
+const DEFAULT_MIN_ASPECT = 16 / 10;
+const DEFAULT_HALF_HFOV = Math.atan(Math.tan(THREE.MathUtils.degToRad(DEFAULT_FOV / 2)) * DEFAULT_MIN_ASPECT);
+
+function landscapeFov(aspect: number) {
+  if (aspect >= DEFAULT_MIN_ASPECT) return DEFAULT_FOV;
+  return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(DEFAULT_HALF_HFOV) / aspect));
+}
+
 function portraitFov(aspect: number) {
   if (aspect >= MOBILE_MIN_ASPECT) return MOBILE_FOV;
   return THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(MOBILE_HALF_HFOV) / aspect));
@@ -44,7 +53,8 @@ function RoomCameraRig() {
     camera.position.lerp(desiredPos.current, t);
     camera.lookAt(desiredTarget.current);
     if (camera instanceof THREE.PerspectiveCamera) {
-      const fov = isPortrait ? portraitFov(size.width / size.height) : DEFAULT_FOV;
+      const aspect = size.width / size.height;
+      const fov = isPortrait ? portraitFov(aspect) : landscapeFov(aspect);
       if (Math.abs(camera.fov - fov) > 0.01) {
         camera.fov = fov;
         camera.updateProjectionMatrix();
