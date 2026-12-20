@@ -148,10 +148,6 @@ export function OmRoomExperience() {
           <MobileTurntableHome
             isSpeaking={isSpeaking}
             onToggleSpeaker={handleToggleSpeaker}
-            onOpenStickyNote={() => {
-              setSegwayOpen(false);
-              setStickyOpen(true);
-            }}
             onOpenPoem={() => router.push("/lists")}
             onOpenEssays={() => router.push("/notebook")}
             onOpenBard={() => router.push("/bard")}
